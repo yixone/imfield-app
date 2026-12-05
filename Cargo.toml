@@ -1,0 +1,13 @@
+[workspace]
+resolver = "2"
+members = ["core", "crates/snowflake"]
+
+[workspace.package]
+edition = "2024"
+repository = "https://github.com/yixone/imfield-app"
+
+[workspace.dependencies]
+# --- Workspace ---
+imfield-core = { path = "core" }
+
+imfield-snowflake = { path = "crates/snowflake" }
