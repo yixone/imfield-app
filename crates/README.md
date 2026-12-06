@@ -1,3 +1,5 @@
+<div align="center">
+
 ### Crates
 
 This directory contains small, reusable components used throughout the project
@@ -6,3 +8,5 @@ This directory contains small, reusable components used throughout the project
 | ---------------------- | -------------------------------------- |
 | [base62](base62)       | Tools for working with Base62 encoding |
 | [snowflake](snowflake) | Implementation of the snowflake-id     |
+
+</div>
