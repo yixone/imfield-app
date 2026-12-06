@@ -21,4 +21,5 @@ imfield-base62 = { path = "crates/base62" }
 imfield-snowflake = { path = "crates/snowflake" }
 
 # --- Extern ---
+chrono = "0.4.42"
 rand = "0.10.1"
