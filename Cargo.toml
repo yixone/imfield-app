@@ -1,6 +1,13 @@
 [workspace]
 resolver = "2"
-members = ["core", "crates/snowflake"]
+members = [
+    # Application core
+    "core",
+
+    # Common crates
+    "crates/base62",
+    "crates/snowflake",
+]
 
 [workspace.package]
 edition = "2024"
@@ -10,4 +17,8 @@ repository = "https://github.com/yixone/imfield-app"
 # --- Workspace ---
 imfield-core = { path = "core" }
 
+imfield-base62 = { path = "crates/base62" }
 imfield-snowflake = { path = "crates/snowflake" }
+
+# --- Extern ---
+rand = "0.10.1"
