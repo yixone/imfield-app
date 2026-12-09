@@ -5,6 +5,7 @@ use imfield_snowflake::FlakeIdStr;
 use crate::files::{MimeType, StoragePath};
 
 /// A derivative of a file, used for display in the interface
+#[derive(Debug)]
 pub struct Sidecar {
     /// Identifier of the file for which the sidecar was created
     pub file_id: FlakeIdStr,
@@ -26,6 +27,7 @@ pub const LOOP_PREVIEW_WIDTH: u32 = 600;
 pub const LOOP_PREVIEW_DURATION: Duration = Duration::from_secs(5);
 
 /// Sidecar type
+#[derive(Debug)]
 pub enum SidecarKind {
     Thumbnail,
     LoopPreview,

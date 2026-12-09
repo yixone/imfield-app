@@ -2,11 +2,12 @@ use std::time::Duration;
 
 use imfield_snowflake::FlakeIdStr;
 
-use crate::files::{MimeKind, MimeType, StoragePath};
+use crate::files::{MimeType, StoragePath};
 
 /// Represents the original file uploaded to the storage
 ///
 /// For file derivatives used in the interface, see [`crate::domain::Sidecar`]
+#[derive(Debug)]
 pub struct File {
     /// Unique string identifier for a file
     pub id: FlakeIdStr,
@@ -24,8 +25,6 @@ pub struct File {
     pub duration: Option<Duration>,
     /// File MIME type
     pub mimetype: MimeType,
-    /// Generalized file type
-    pub mimekind: MimeKind,
 }
 
 /// File status in the storage
@@ -37,4 +36,32 @@ pub enum FileStatus {
     Missing,
     /// The file is corrupted in the storage
     Corrupted,
+    /// The file is considered temporary
+    Temp,
+}
+
+impl FileStatus {
+    #[inline]
+    /// Returns `true` if the file status is `Available`
+    pub fn is_available(&self) -> bool {
+        matches!(self, FileStatus::Available)
+    }
+
+    #[inline]
+    /// Returns `true` if the file status is `Missing`
+    pub fn is_missing(&self) -> bool {
+        matches!(self, FileStatus::Missing)
+    }
+
+    #[inline]
+    /// Returns `true` if the file status is `Corrupted`
+    pub fn is_corrupted(&self) -> bool {
+        matches!(self, FileStatus::Corrupted)
+    }
+
+    #[inline]
+    /// Returns `true` if the file status is `Temp`
+    pub fn is_temp(&self) -> bool {
+        matches!(self, FileStatus::Temp)
+    }
 }
