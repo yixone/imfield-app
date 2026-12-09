@@ -18,6 +18,7 @@ pub const DRAFT_RETENTION_PERIOD: Duration = Duration::days(30);
 #[derive(Debug)]
 pub struct AssetDraft {
     pub id: FlakeId,
+    pub auto_publish: bool,
     pub state: DraftState,
     pub file: File,
     pub title: Option<String>,
