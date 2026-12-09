@@ -23,6 +23,8 @@ pub struct File {
     pub size_bytes: u64,
     /// File duration (if available)
     pub duration: Option<Duration>,
+    /// File width and height (if available)
+    pub dimension: Option<(u32, u32)>,
     /// File MIME type
     pub mimetype: MimeType,
 }

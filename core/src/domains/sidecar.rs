@@ -17,6 +17,8 @@ pub struct Sidecar {
     pub size_bytes: u64,
     /// Sidecar duration (if available)
     pub duration: Option<Duration>,
+    /// Sidecar width and height (if available)
+    pub dimension: Option<(u32, u32)>,
     /// Sidecar MIME type
     pub mimetype: MimeType,
 }

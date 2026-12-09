@@ -3,21 +3,25 @@ use imfield_snowflake::FlakeId;
 
 use crate::{
     common::types::Color,
-    domain::{File, Sidecar},
+    domains::{AssetDraft, File, Sidecar},
 };
 
-/// An asset managed by `imfield`
+/// A published asset managed by `imfield`
 ///
-/// Represent a single unit of content together with its metadata,
-/// derived features, original file information, and state
+/// An asset represents a single unit of content in the user's library.
+/// It combines user-defined metadata with information about its original file
+/// and associated derived files
+///
+/// # Lifecycle
+///
+/// An asset is created by publishing a successfully processed
+/// [`AssetDraft`]
 #[derive(Debug)]
 pub struct Asset {
     /// The unique identifier of the asset
     pub id: FlakeId,
     /// Asset accent color
     pub color: Option<Color>,
-    /// Asset width and height in pixels
-    pub dimension: Option<(u32, u32)>,
     /// Thumbhash of the asset used for the preview
     pub thumbhash: Vec<u8>,
     /// The original file from which the asset was uploaded
@@ -45,6 +49,10 @@ pub struct Asset {
 }
 
 impl Asset {
+    pub fn from_draft(_: AssetDraft) -> Self {
+        todo!()
+    }
+
     #[inline]
     /// Returns true if this asset is a duplicate of another asset
     pub fn is_duplicate(&self) -> bool {
