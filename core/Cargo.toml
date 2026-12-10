@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+imfield-base62.workspace = true
 imfield-snowflake = { workspace = true }
 
 chrono = { workspace = true }

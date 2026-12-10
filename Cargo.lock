@@ -156,6 +156,7 @@ name = "imfield-core"
 version = "0.1.0"
 dependencies = [
  "chrono",
+ "imfield-base62",
  "imfield-snowflake",
 ]
 

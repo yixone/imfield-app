@@ -1,9 +1,11 @@
+use std::collections::HashSet;
+
 use chrono::{DateTime, Utc};
 use imfield_snowflake::FlakeId;
 
 use crate::{
     common::types::Color,
-    domains::{AssetDraft, File, Sidecar},
+    domains::{AssetDraft, File, Sidecar, sidecar::SidecarKind},
 };
 
 /// A published asset managed by `imfield`
@@ -18,33 +20,19 @@ use crate::{
 /// [`AssetDraft`]
 #[derive(Debug)]
 pub struct Asset {
-    /// The unique identifier of the asset
     pub id: FlakeId,
-    /// Asset accent color
     pub color: Option<Color>,
-    /// Thumbhash of the asset used for the preview
     pub thumbhash: Vec<u8>,
-    /// The original file from which the asset was uploaded
     pub file: File,
-    /// Asset file derivatives for display in the interface
     pub sidecars: Vec<Sidecar>,
-    /// User-defined title of the asset
     pub title: Option<String>,
-    /// User-defined description of the asset
     pub caption: Option<String>,
-    /// URL of the source from which the asset was obtained, if known
     pub source_url: Option<String>,
-    /// Current lifecycle state of the asset
     pub state: AssetState,
-    /// Identifier of the parent [`Asset`]
     pub parent_id: Option<FlakeId>,
-    /// Identifier of the [`Asset`] this asset is considered a duplicate of
     pub duplicate_of: Option<FlakeId>,
-    /// Timestamp at which the asset was created
     pub created_at: DateTime<Utc>,
-    /// Timestamp of the most recent modification, if any
     pub updated_at: Option<DateTime<Utc>>,
-    /// Timestamp at which the asset was marked as deleted, if applicable
     pub deleted_at: Option<DateTime<Utc>>,
 }
 
@@ -75,6 +63,11 @@ impl Asset {
     /// Returns `true` if the asset is unavailable for display
     pub fn is_offline(&self) -> bool {
         self.file.status.is_missing() || self.file.status.is_corrupted()
+    }
+
+    #[inline]
+    pub fn sidecar_kinds(&self) -> HashSet<SidecarKind> {
+        self.sidecars.iter().map(|s| s.kind).collect()
     }
 }
 

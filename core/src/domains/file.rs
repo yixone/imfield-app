@@ -2,31 +2,64 @@ use std::time::Duration;
 
 use imfield_snowflake::FlakeIdStr;
 
-use crate::files::{MimeType, StoragePath};
+use crate::files::{MimeKind, MimeType, StoragePath, path::StorageLayout};
 
 /// Represents the original file uploaded to the storage
 ///
-/// For file derivatives used in the interface, see [`crate::domain::Sidecar`]
+/// For file derivatives used in the interface, see [`crate::domains::Sidecar`]
 #[derive(Debug)]
 pub struct File {
-    /// Unique string identifier for a file
     pub id: FlakeIdStr,
-    /// File status in the application storage
     pub status: FileStatus,
-    /// Original filename of the file uploaded by the user
-    pub orignal_filename: Option<String>,
-    /// SHA-256 file checksum
+    pub original_filename: Option<String>,
     pub sha256_checksum: Vec<u8>,
-    /// Path to a file in the application's storage
     pub path: StoragePath,
-    /// File size in bytes
     pub size_bytes: u64,
-    /// File duration (if available)
     pub duration: Option<Duration>,
-    /// File width and height (if available)
     pub dimension: Option<(u32, u32)>,
-    /// File MIME type
     pub mimetype: MimeType,
+}
+
+impl File {
+    /// Creates a new [`File`]
+    pub fn new(data: NewFileData, is_temp: bool) -> Self {
+        let path = if is_temp {
+            StorageLayout::draft(&data.id)
+        } else {
+            StorageLayout::original(&data.id)
+        };
+
+        File {
+            id: data.id,
+            status: if is_temp {
+                FileStatus::Temp
+            } else {
+                FileStatus::Available
+            },
+            original_filename: data.original_filename,
+            sha256_checksum: data.sha256_checksum,
+            path,
+            size_bytes: data.size_bytes,
+            duration: None,
+            dimension: None,
+            mimetype: data.mimetype,
+        }
+    }
+
+    #[inline]
+    pub fn mimekind(&self) -> MimeKind {
+        self.mimetype.kind()
+    }
+
+    #[inline]
+    pub fn width(&self) -> Option<u32> {
+        self.dimension.map(|(w, _)| w)
+    }
+
+    #[inline]
+    pub fn height(&self) -> Option<u32> {
+        self.dimension.map(|(_, h)| h)
+    }
 }
 
 /// File status in the storage
@@ -66,4 +99,12 @@ impl FileStatus {
     pub fn is_temp(&self) -> bool {
         matches!(self, FileStatus::Temp)
     }
+}
+
+pub struct NewFileData {
+    pub id: FlakeIdStr,
+    pub original_filename: Option<String>,
+    pub sha256_checksum: Vec<u8>,
+    pub size_bytes: u64,
+    pub mimetype: MimeType,
 }

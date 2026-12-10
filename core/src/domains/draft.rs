@@ -1,9 +1,9 @@
 use chrono::{DateTime, Duration, Utc};
 use imfield_snowflake::FlakeId;
 
-use crate::domains::File;
+use crate::domains::{File, file::NewFileData};
 
-pub const DRAFT_RETENTION_PERIOD: Duration = Duration::days(30);
+pub const DRAFT_RETENTION_TIME: Duration = Duration::days(30);
 
 /// A temporary representation of an asset awaiting publication
 ///
@@ -30,6 +30,25 @@ pub struct AssetDraft {
     pub updated_at: Option<DateTime<Utc>>,
 }
 
+impl AssetDraft {
+    /// Creates a new [`AssetDraft`]
+    pub fn new(data: NewAssetDraftData) -> Self {
+        AssetDraft {
+            id: data.id,
+            auto_publish: data.auto_publish,
+            state: DraftState::Pending,
+            file: File::new(data.file, true),
+            title: data.title,
+            caption: data.caption,
+            source_url: data.source_url,
+            parent_id: data.parent_id,
+            duplicate_of: data.duplicate_of,
+            created_at: Utc::now(),
+            updated_at: None,
+        }
+    }
+}
+
 #[derive(Debug)]
 pub enum DraftState {
     /// The draft has been created but has not yet been processed
@@ -44,4 +63,15 @@ pub enum DraftState {
     Publishing,
     /// An error occurred while publishing the draft
     PublicationFailed,
+}
+
+pub struct NewAssetDraftData {
+    pub id: FlakeId,
+    pub auto_publish: bool,
+    pub file: NewFileData,
+    pub title: Option<String>,
+    pub caption: Option<String>,
+    pub source_url: Option<String>,
+    pub parent_id: Option<FlakeId>,
+    pub duplicate_of: Option<FlakeId>,
 }
