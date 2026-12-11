@@ -5,7 +5,7 @@ use imfield_snowflake::FlakeId;
 
 use crate::{
     common::types::Color,
-    domains::{AssetDraft, File, Sidecar, sidecar::SidecarKind},
+    domains::{File, Sidecar, sidecar::SidecarKind},
 };
 
 /// A published asset managed by `imfield`
@@ -37,10 +37,6 @@ pub struct Asset {
 }
 
 impl Asset {
-    pub fn from_draft(_: AssetDraft) -> Self {
-        todo!()
-    }
-
     #[inline]
     /// Returns true if this asset is a duplicate of another asset
     pub fn is_duplicate(&self) -> bool {

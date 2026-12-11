@@ -1,5 +1,5 @@
 use chrono::{DateTime, Duration, Utc};
-use imfield_snowflake::FlakeId;
+use imfield_snowflake::{FlakeId, FlakeIdStr};
 
 use crate::domains::{File, file::NewFileData};
 
@@ -32,12 +32,12 @@ pub struct AssetDraft {
 
 impl AssetDraft {
     /// Creates a new [`AssetDraft`]
-    pub fn new(data: NewAssetDraftData) -> Self {
+    pub fn new(id: FlakeId, data: NewAssetDraftData) -> Self {
         AssetDraft {
-            id: data.id,
+            id,
             auto_publish: data.auto_publish,
             state: DraftState::Pending,
-            file: File::new(data.file, true),
+            file: File::new(data.file_id, data.file_data, true),
             title: data.title,
             caption: data.caption,
             source_url: data.source_url,
@@ -66,9 +66,9 @@ pub enum DraftState {
 }
 
 pub struct NewAssetDraftData {
-    pub id: FlakeId,
     pub auto_publish: bool,
-    pub file: NewFileData,
+    pub file_id: FlakeIdStr,
+    pub file_data: NewFileData,
     pub title: Option<String>,
     pub caption: Option<String>,
     pub source_url: Option<String>,

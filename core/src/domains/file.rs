@@ -22,15 +22,15 @@ pub struct File {
 
 impl File {
     /// Creates a new [`File`]
-    pub fn new(data: NewFileData, is_temp: bool) -> Self {
+    pub fn new(id: FlakeIdStr, data: NewFileData, is_temp: bool) -> Self {
         let path = if is_temp {
-            StorageLayout::draft(&data.id)
+            StorageLayout::draft(&id)
         } else {
-            StorageLayout::original(&data.id)
+            StorageLayout::original(&id)
         };
 
         File {
-            id: data.id,
+            id,
             status: if is_temp {
                 FileStatus::Temp
             } else {
@@ -102,7 +102,6 @@ impl FileStatus {
 }
 
 pub struct NewFileData {
-    pub id: FlakeIdStr,
     pub original_filename: Option<String>,
     pub sha256_checksum: Vec<u8>,
     pub size_bytes: u64,
