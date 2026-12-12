@@ -6,6 +6,7 @@ members = [
 
     # Common crates
     "crates/base62",
+    "crates/fs-utils",
     "crates/snowflake",
 ]
 
@@ -18,8 +19,11 @@ repository = "https://github.com/yixone/imfield-app"
 imfield-core = { path = "core" }
 
 imfield-base62 = { path = "crates/base62" }
+imfield-fs-utils = { path = "crates/fs-utils" }
 imfield-snowflake = { path = "crates/snowflake" }
 
 # --- Extern ---
 chrono = "0.4.42"
 rand = "0.10.1"
+libc = "0.2.189"
+winapi = "0.3.9"
