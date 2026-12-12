@@ -24,6 +24,7 @@ imfield-snowflake = { path = "crates/snowflake" }
 
 # --- Extern ---
 chrono = "0.4.42"
-rand = "0.10.1"
 libc = "0.2.189"
+rand = "0.10.1"
+tokio = "1.47.1"
 winapi = "0.3.9"
