@@ -13,11 +13,6 @@ use crate::{
 /// An asset represents a single unit of content in the user's library.
 /// It combines user-defined metadata with information about its original file
 /// and associated derived files
-///
-/// # Lifecycle
-///
-/// An asset is created by publishing a successfully processed
-/// [`AssetDraft`]
 #[derive(Debug)]
 pub struct Asset {
     pub id: FlakeId,

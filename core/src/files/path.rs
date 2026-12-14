@@ -2,7 +2,6 @@ use imfield_snowflake::FlakeIdStr;
 
 use crate::{common::utils, domains::sidecar::SidecarKind};
 
-const DRAFTS_DIR: &str = "drafts";
 const ORIGINALS_DIR: &str = "originals";
 const SIDECARS_DIR: &str = "sidecars";
 
@@ -22,11 +21,6 @@ impl std::fmt::Display for StoragePath {
 pub struct StorageLayout;
 
 impl StorageLayout {
-    /// Returns the storage path for a temporary draft file
-    pub fn draft(id: &FlakeIdStr) -> StoragePath {
-        StoragePath(format!("{DRAFTS_DIR}/{}", id))
-    }
-
     /// Returns the storage path for an original file
     ///
     /// The file is stored under a two-level directory structure.

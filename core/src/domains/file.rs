@@ -22,20 +22,12 @@ pub struct File {
 
 impl File {
     /// Creates a new [`File`]
-    pub fn new(id: FlakeIdStr, data: NewFileData, is_temp: bool) -> Self {
-        let path = if is_temp {
-            StorageLayout::draft(&id)
-        } else {
-            StorageLayout::original(&id)
-        };
+    pub fn new(id: FlakeIdStr, data: NewFileData) -> Self {
+        let path = StorageLayout::original(&id);
 
         File {
             id,
-            status: if is_temp {
-                FileStatus::Temp
-            } else {
-                FileStatus::Available
-            },
+            status: FileStatus::Available,
             original_filename: data.original_filename,
             sha256_checksum: data.sha256_checksum,
             path,
@@ -71,8 +63,6 @@ pub enum FileStatus {
     Missing,
     /// The file is corrupted in the storage
     Corrupted,
-    /// The file is considered temporary
-    Temp,
 }
 
 impl FileStatus {
@@ -92,12 +82,6 @@ impl FileStatus {
     /// Returns `true` if the file status is `Corrupted`
     pub fn is_corrupted(&self) -> bool {
         matches!(self, FileStatus::Corrupted)
-    }
-
-    #[inline]
-    /// Returns `true` if the file status is `Temp`
-    pub fn is_temp(&self) -> bool {
-        matches!(self, FileStatus::Temp)
     }
 }
 
