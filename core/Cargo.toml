@@ -9,4 +9,13 @@ imfield-fs-utils.workspace = true
 imfield-snowflake = { workspace = true }
 
 chrono = { workspace = true }
-tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+
+futures = { workspace = true }
+tokio = { workspace = true, features = [
+    "macros",
+    "io-util",
+    "fs",
+    "time",
+    "rt-multi-thread",
+] }
+tokio-util = { workspace = true, features = ["io"] }

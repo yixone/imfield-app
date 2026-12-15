@@ -6,8 +6,7 @@ pub enum FileStorageError {
     /// A file at the specified path already exists in the storage
     AlreadyExists,
 
-    /// The path leads outside the storage directory
-    /// or has an incorrect structure
+    /// The path has an incorrect structure
     InvalidPath,
 
     /// The start/end of the seek operation falls outside the file boundaries
@@ -19,4 +18,10 @@ pub enum FileStorageError {
 
     /// IO Error
     Io(std::io::Error),
+}
+
+impl From<std::io::Error> for FileStorageError {
+    fn from(err: std::io::Error) -> Self {
+        FileStorageError::Io(err)
+    }
 }

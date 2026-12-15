@@ -1,6 +1,9 @@
 use imfield_snowflake::FlakeIdStr;
 
-use crate::{common::utils, domains::sidecar::SidecarKind};
+use crate::{
+    common::{errors::FileStorageError, utils},
+    domains::sidecar::SidecarKind,
+};
 
 const ORIGINALS_DIR: &str = "originals";
 const SIDECARS_DIR: &str = "sidecars";
@@ -9,9 +12,57 @@ const SIDECARS_DIR: &str = "sidecars";
 #[derive(Debug, Clone)]
 pub struct StoragePath(String);
 
+impl StoragePath {
+    /// Returns the storage key as a string slice
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+
+    /// Returns the name of the file pointed to by the path
+    pub fn file_name(&self) -> Option<&str> {
+        self.0.rsplit('/').next().filter(|s| !s.is_empty())
+    }
+
+    /// Returns the parent path for the current path
+    pub fn parent(&self) -> Option<Self> {
+        self.0
+            .rsplit_once('/')
+            .map(|(p, ..)| StoragePath(p.to_owned()))
+    }
+
+    /// Sets the filename (if possible)
+    pub fn set_file_name(&mut self, name: impl AsRef<str>) {
+        if let Some(p) = self.parent() {
+            *self = p.push(name)
+        } else {
+            *self = StoragePath(name.as_ref().to_string());
+        }
+    }
+
+    /// Appends a segment to the storage path
+    pub fn push(&self, seg: impl AsRef<str>) -> Self {
+        let mut path = self.0.clone();
+        let seg = seg.as_ref();
+
+        if !seg.starts_with('/') {
+            path.push('/');
+        }
+
+        path.push_str(seg);
+
+        StoragePath(path)
+    }
+}
+
 impl std::fmt::Display for StoragePath {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         self.0.fmt(f)
+    }
+}
+
+impl AsRef<StoragePath> for StoragePath {
+    fn as_ref(&self) -> &StoragePath {
+        self
     }
 }
 
@@ -50,6 +101,21 @@ impl StorageLayout {
             id,
             kind.as_str()
         ))
+    }
+
+    /// Creates a temporary path based on the specified storage path
+    ///
+    /// The original file name is prefixed with `~` and suffixed with random
+    /// identifier to produce an unique temporary file name
+    pub fn temp_path(mut p: StoragePath) -> Result<StoragePath, FileStorageError> {
+        let suffix = imfield_base62::random_str(6);
+        let temp_name = p
+            .file_name()
+            .map(|p| format!("~{}-{}", p, suffix))
+            .ok_or(FileStorageError::InvalidPath)?;
+
+        p.set_file_name(temp_name);
+        Ok(p)
     }
 }
 
