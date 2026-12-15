@@ -1,0 +1,9 @@
+[package]
+name = "imfield-base62"
+version = "0.1.0"
+edition.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+rand = { workspace = true }

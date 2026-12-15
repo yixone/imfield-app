@@ -1,6 +1,14 @@
 [workspace]
 resolver = "2"
-members = ["core", "crates/snowflake"]
+members = [
+    # Application core
+    "core",
+
+    # Common crates
+    "crates/base62",
+    "crates/fs-utils",
+    "crates/snowflake",
+]
 
 [workspace.package]
 edition = "2024"
@@ -10,4 +18,15 @@ repository = "https://github.com/yixone/imfield-app"
 # --- Workspace ---
 imfield-core = { path = "core" }
 
+imfield-base62 = { path = "crates/base62" }
+imfield-fs-utils = { path = "crates/fs-utils" }
 imfield-snowflake = { path = "crates/snowflake" }
+
+# --- Extern ---
+chrono = "0.4.42"
+futures = "0.3.32"
+libc = "0.2.189"
+rand = "0.10.1"
+tokio = "1.47.1"
+tokio-util = "0.7.16"
+winapi = "0.3.9"
