@@ -73,7 +73,7 @@ fn _statvfs(path: &Path) -> std::io::Result<FileSystemSpace> {
 }
 
 #[cfg(windows)]
-/// Calls `GetDiskFreeSpaceExW` and returns [`DiskUsageStats`] for the specified path
+/// Calls `GetDiskFreeSpaceExW` and returns [`FileSystemSpace`] for the specified path
 fn _statvfs(path: &Path) -> std::io::Result<FileSystemSpace> {
     use std::{iter::Once, os::windows::ffi::OsStrExt};
 

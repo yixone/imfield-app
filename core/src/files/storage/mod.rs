@@ -22,18 +22,18 @@ pub use types::{FileReader, FileWriter, ForeignUploader, LocalFile, StagedFile};
 /// Managed file storage
 pub struct FileStorage {
     root_dir: PathBuf,
-    buffering: usize,
+    buf_size: usize,
 }
 
 impl FileStorage {
     /// Creates a new [`FileStorage`]
-    pub fn new(root: impl Into<PathBuf>, buffering: usize) -> Result<Self, FileStorageError> {
+    pub fn new(root: impl Into<PathBuf>, buf_size: usize) -> Result<Self, FileStorageError> {
         let root = root.into();
         std::fs::create_dir_all(&root)?;
 
         Ok(FileStorage {
             root_dir: root,
-            buffering,
+            buf_size,
         })
     }
 
@@ -52,7 +52,7 @@ impl FileStorage {
         let staged = self.stage(path).await?;
 
         let file = File::create_new(&staged.temp_path).await?;
-        let writer = BufWriter::with_capacity(self.buffering, file);
+        let writer = BufWriter::with_capacity(self.buf_size, file);
 
         Ok(FileWriter::new(staged, writer))
     }
@@ -147,7 +147,7 @@ impl FileStorage {
         let mut file = File::open(&path).await?;
         file.seek(SeekFrom::Start(start)).await?;
 
-        let reader = BufReader::with_capacity(self.buffering, file);
+        let reader = BufReader::with_capacity(self.buf_size, file);
 
         Ok(match end {
             Some(end) => {
