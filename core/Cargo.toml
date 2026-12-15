@@ -4,6 +4,18 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+imfield-base62.workspace = true
+imfield-fs-utils.workspace = true
 imfield-snowflake = { workspace = true }
 
 chrono = { workspace = true }
+
+futures = { workspace = true }
+tokio = { workspace = true, features = [
+    "macros",
+    "io-util",
+    "fs",
+    "time",
+    "rt-multi-thread",
+] }
+tokio-util = { workspace = true, features = ["io"] }

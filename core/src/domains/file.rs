@@ -2,31 +2,56 @@ use std::time::Duration;
 
 use imfield_snowflake::FlakeIdStr;
 
-use crate::files::{MimeType, StoragePath};
+use crate::files::{MimeKind, MimeType, StoragePath, path::StorageLayout};
 
 /// Represents the original file uploaded to the storage
 ///
-/// For file derivatives used in the interface, see [`crate::domain::Sidecar`]
+/// For file derivatives used in the interface, see [`crate::domains::Sidecar`]
 #[derive(Debug)]
 pub struct File {
-    /// Unique string identifier for a file
     pub id: FlakeIdStr,
-    /// File status in the application storage
     pub status: FileStatus,
-    /// Original filename of the file uploaded by the user
-    pub orignal_filename: Option<String>,
-    /// SHA-256 file checksum
+    pub original_filename: Option<String>,
     pub sha256_checksum: Vec<u8>,
-    /// Path to a file in the application's storage
     pub path: StoragePath,
-    /// File size in bytes
     pub size_bytes: u64,
-    /// File duration (if available)
     pub duration: Option<Duration>,
-    /// File width and height (if available)
     pub dimension: Option<(u32, u32)>,
-    /// File MIME type
     pub mimetype: MimeType,
+}
+
+impl File {
+    /// Creates a new [`File`]
+    pub fn new(id: FlakeIdStr, data: NewFileData) -> Self {
+        let path = StorageLayout::original(&id);
+
+        File {
+            id,
+            status: FileStatus::Available,
+            original_filename: data.original_filename,
+            sha256_checksum: data.sha256_checksum,
+            path,
+            size_bytes: data.size_bytes,
+            duration: None,
+            dimension: None,
+            mimetype: data.mimetype,
+        }
+    }
+
+    #[inline]
+    pub fn mimekind(&self) -> MimeKind {
+        self.mimetype.kind()
+    }
+
+    #[inline]
+    pub fn width(&self) -> Option<u32> {
+        self.dimension.map(|(w, _)| w)
+    }
+
+    #[inline]
+    pub fn height(&self) -> Option<u32> {
+        self.dimension.map(|(_, h)| h)
+    }
 }
 
 /// File status in the storage
@@ -38,8 +63,6 @@ pub enum FileStatus {
     Missing,
     /// The file is corrupted in the storage
     Corrupted,
-    /// The file is considered temporary
-    Temp,
 }
 
 impl FileStatus {
@@ -60,10 +83,11 @@ impl FileStatus {
     pub fn is_corrupted(&self) -> bool {
         matches!(self, FileStatus::Corrupted)
     }
+}
 
-    #[inline]
-    /// Returns `true` if the file status is `Temp`
-    pub fn is_temp(&self) -> bool {
-        matches!(self, FileStatus::Temp)
-    }
+pub struct NewFileData {
+    pub original_filename: Option<String>,
+    pub sha256_checksum: Vec<u8>,
+    pub size_bytes: u64,
+    pub mimetype: MimeType,
 }
