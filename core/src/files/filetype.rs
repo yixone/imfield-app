@@ -136,26 +136,15 @@ macro_rules! patterns {
         );* $(;)?
     ) => {
         $(
-            pub const $p_id: &MimePattern = &MimePattern {
+            const $p_id: &MimePattern = &MimePattern {
                 mime: $crate::files::MimeType::$id,
                 matcher: |b| $( pattern_matcher!(b, !b.is_empty(), $offset, $($tokens),*) )||+,
             };
         )*
 
-        pub const PATTERNS: &[&MimePattern] = &[
+        const PATTERNS: &[&MimePattern] = &[
             $( $p_id ),*
         ];
-
-        impl $crate::files::MimeType {
-            pub fn pattern(&self) -> Option<&'static MimePattern> {
-                match self {
-                    $(
-                        Self::$id => Some($p_id),
-                    )*
-                    Self::OctetStream => None
-                }
-            }
-        }
     };
 }
 

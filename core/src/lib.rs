@@ -8,4 +8,3 @@ pub mod library;
 pub mod services;
 
 pub mod files;
-pub mod store;
