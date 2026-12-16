@@ -1,11 +1,9 @@
-//! File system abstraction and utilities
-
-pub mod host;
+pub mod error;
 pub mod io;
 
-pub mod error;
 pub mod path;
 
 pub use error::FileHostError;
-pub use host::FileHost;
+pub use io::{FileReader, FileWriter, ForeignUploader, LocalFile, StagedFile};
+
 pub use path::{FileHostLayout, FileHostPath};

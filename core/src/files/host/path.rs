@@ -1,6 +1,6 @@
 use imfield_snowflake::FlakeIdStr;
 
-use crate::{common::utils, domains::sidecar::SidecarKind, fs::FileHostError};
+use crate::{common::utils, domains::sidecar::SidecarKind, files::host::FileHostError};
 
 const ORIGINALS_DIR: &str = "originals";
 const SIDECARS_DIR: &str = "sidecars";

@@ -2,9 +2,9 @@ use std::time::Duration;
 
 use imfield_snowflake::FlakeIdStr;
 
-use crate::{
-    common::mime::MimeType,
-    fs::{FileHostPath, path::FileHostLayout},
+use crate::files::{
+    host::{FileHostLayout, FileHostPath},
+    mime::MimeType,
 };
 
 pub const THUMBNAIL_WIDTH: u32 = 400;

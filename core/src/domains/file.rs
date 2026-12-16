@@ -2,9 +2,9 @@ use std::time::Duration;
 
 use imfield_snowflake::FlakeIdStr;
 
-use crate::{
-    common::mime::{MimeKind, MimeType},
-    fs::{FileHostLayout, FileHostPath},
+use crate::files::{
+    host::{FileHostLayout, FileHostPath},
+    mime::{MimeKind, MimeType},
 };
 
 /// Represents the original file uploaded to the storage
