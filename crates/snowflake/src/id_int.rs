@@ -2,7 +2,7 @@
 ///
 /// This is a modified version of the classic SnowflakeId,
 /// with the `node_id` component removed and the sequence expanded
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, serde::Deserialize, serde::Serialize)]
 pub struct FlakeId(pub(crate) i64);
 
 impl AsRef<FlakeId> for FlakeId {

@@ -7,3 +7,5 @@ publish = false
 
 [dependencies]
 imfield-base62.workspace = true
+
+serde = { workspace = true, features = ["derive"] }

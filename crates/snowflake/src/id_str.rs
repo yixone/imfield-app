@@ -3,7 +3,7 @@ use crate::FlakeId;
 /// [`FlakeId`] converted to a string via `base62` encoding
 ///
 /// For more information, see the [`FlakeId`] documentation
-#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord, serde::Deserialize, serde::Serialize)]
 pub struct FlakeIdStr(String);
 
 impl From<FlakeId> for FlakeIdStr {

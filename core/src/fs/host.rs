@@ -17,6 +17,7 @@ use tokio::{
     io::{AsyncSeekExt, BufReader, BufWriter},
 };
 
+#[derive(Debug)]
 pub struct FileHost {
     root: PathBuf,
     buf_size: usize,
