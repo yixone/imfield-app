@@ -1,15 +1,15 @@
 use imfield_snowflake::FlakeIdStr;
 
-use crate::{common::utils, domains::sidecar::SidecarKind, files::FileStorageError};
+use crate::{common::utils, domains::sidecar::SidecarKind, files::FileHostError};
 
 const ORIGINALS_DIR: &str = "originals";
 const SIDECARS_DIR: &str = "sidecars";
 
-/// A relative path identifying a file within the storage
+/// A relative path identifying a file within the `file host`
 #[derive(Debug, Clone)]
-pub struct StoragePath(String);
+pub struct FileHostPath(String);
 
-impl StoragePath {
+impl FileHostPath {
     /// Returns the storage key as a string slice
     pub fn as_str(&self) -> &str {
         &self.0
@@ -24,7 +24,7 @@ impl StoragePath {
     pub fn parent(&self) -> Option<Self> {
         self.0
             .rsplit_once('/')
-            .map(|(p, ..)| StoragePath(p.to_owned()))
+            .map(|(p, ..)| FileHostPath(p.to_owned()))
     }
 
     /// Sets the filename (if possible)
@@ -32,7 +32,7 @@ impl StoragePath {
         if let Some(p) = self.parent() {
             *self = p.push(name)
         } else {
-            *self = StoragePath(name.as_ref().to_string());
+            *self = FileHostPath(name.as_ref().to_string());
         }
     }
 
@@ -47,18 +47,18 @@ impl StoragePath {
 
         path.push_str(seg);
 
-        StoragePath(path)
+        FileHostPath(path)
     }
 }
 
-impl std::fmt::Display for StoragePath {
+impl std::fmt::Display for FileHostPath {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         self.0.fmt(f)
     }
 }
 
-impl AsRef<StoragePath> for StoragePath {
-    fn as_ref(&self) -> &StoragePath {
+impl AsRef<FileHostPath> for FileHostPath {
+    fn as_ref(&self) -> &FileHostPath {
         self
     }
 }
@@ -66,9 +66,9 @@ impl AsRef<StoragePath> for StoragePath {
 /// Defines the directory layout used to organize stored files
 ///
 /// Original files and sidecars are distributed across directories
-pub struct StorageLayout;
+pub struct FileHostLayout;
 
-impl StorageLayout {
+impl FileHostLayout {
     /// Returns the storage path for an original file
     ///
     /// The file is stored under a two-level directory structure.
@@ -76,9 +76,9 @@ impl StorageLayout {
     /// SplitMix64 transformation of the snowflake id
     ///
     /// The original ID is preserved as the file name
-    pub fn original(id: &FlakeIdStr) -> StoragePath {
+    pub fn original(id: &FlakeIdStr) -> FileHostPath {
         let mixed = mix_flake(id);
-        StoragePath(format!(
+        FileHostPath(format!(
             "{ORIGINALS_DIR}/{}/{}/{}",
             &mixed[..2],
             &mixed[2..4],
@@ -89,9 +89,9 @@ impl StorageLayout {
     /// Returns the storage path for a sidecar file
     ///
     /// Each sidecar is identified by its file ID and [`SidecarKind`]
-    pub fn sidecar(id: &FlakeIdStr, kind: SidecarKind) -> StoragePath {
+    pub fn sidecar(id: &FlakeIdStr, kind: SidecarKind) -> FileHostPath {
         let mixed = mix_flake(id);
-        StoragePath(format!(
+        FileHostPath(format!(
             "{SIDECARS_DIR}/{}/{}/{}/{}",
             &mixed[..2],
             &mixed[2..4],
@@ -104,12 +104,12 @@ impl StorageLayout {
     ///
     /// The original file name is prefixed with `~` and suffixed with random
     /// identifier to produce an unique temporary file name
-    pub fn temp_path(mut p: StoragePath) -> Result<StoragePath, FileStorageError> {
+    pub fn temp_path(mut p: FileHostPath) -> Result<FileHostPath, FileHostError> {
         let suffix = imfield_base62::random_str(6);
         let temp_name = p
             .file_name()
             .map(|p| format!("~{}-{}", p, suffix))
-            .ok_or(FileStorageError::InvalidPath)?;
+            .ok_or(FileHostError::InvalidPath)?;
 
         p.set_file_name(temp_name);
         Ok(p)

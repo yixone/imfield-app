@@ -1,10 +1,11 @@
-pub mod filetype;
-pub mod storage;
+//! File system abstraction and utilities
+
+pub mod host;
+pub mod io;
 
 pub mod error;
 pub mod path;
-pub mod utils;
 
-pub use error::FileStorageError;
-pub use filetype::{MimeKind, MimeType};
-pub use path::{StorageLayout, StoragePath};
+pub use error::FileHostError;
+pub use host::FileHost;
+pub use path::{FileHostLayout, FileHostPath};

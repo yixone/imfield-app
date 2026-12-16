@@ -2,7 +2,10 @@ use std::time::Duration;
 
 use imfield_snowflake::FlakeIdStr;
 
-use crate::files::{MimeType, StoragePath, path::StorageLayout};
+use crate::{
+    common::mime::MimeType,
+    files::{FileHostPath, path::FileHostLayout},
+};
 
 pub const THUMBNAIL_WIDTH: u32 = 400;
 
@@ -14,7 +17,7 @@ pub const LOOP_PREVIEW_DURATION: Duration = Duration::from_secs(5);
 pub struct Sidecar {
     pub file_id: FlakeIdStr,
     pub kind: SidecarKind,
-    pub path: StoragePath,
+    pub path: FileHostPath,
     pub size_bytes: u64,
     pub duration: Option<Duration>,
     pub dimension: Option<(u32, u32)>,
@@ -24,7 +27,7 @@ pub struct Sidecar {
 impl Sidecar {
     /// Creates a new [`Sidecar`]
     pub fn new(file_id: FlakeIdStr, kind: SidecarKind, data: NewSidecarData) -> Self {
-        let path = StorageLayout::sidecar(&file_id, kind);
+        let path = FileHostLayout::sidecar(&file_id, kind);
         Sidecar {
             file_id,
             kind,

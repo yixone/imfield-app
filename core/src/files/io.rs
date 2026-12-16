@@ -11,8 +11,8 @@ use tokio::{
 use tokio_util::io::ReaderStream;
 
 use crate::{
-    common::utils::futures::asyncify,
-    files::{FileStorageError, StoragePath, utils::create_parents},
+    common::utils::{fs::create_parents, futures::asyncify},
+    files::{FileHostError, FileHostPath},
 };
 
 /// A file staged for atomic publication
@@ -26,12 +26,12 @@ pub struct StagedFile {
     pub(super) temp_path: PathBuf,
     pub(super) global_path: PathBuf,
 
-    path: StoragePath,
+    path: FileHostPath,
 }
 
 impl StagedFile {
     /// Creates a new [`StagedFile`]
-    pub fn new(temp: PathBuf, glob: PathBuf, path: StoragePath, cleanup: bool) -> Self {
+    pub fn new(temp: PathBuf, glob: PathBuf, path: FileHostPath, cleanup: bool) -> Self {
         StagedFile {
             cleanup,
             temp_path: temp,
@@ -41,7 +41,7 @@ impl StagedFile {
     }
 
     /// Atomically publishes the staged file at its target path
-    pub async fn commit(mut self) -> Result<(), FileStorageError> {
+    pub async fn commit(mut self) -> Result<(), FileHostError> {
         let (from, to) = (self.temp_path.clone(), self.global_path.clone());
         create_parents(&to).await?;
 
@@ -52,7 +52,7 @@ impl StagedFile {
     }
 
     /// Aborts the staged file and removes its temporary file
-    pub async fn abort(mut self) -> Result<(), FileStorageError> {
+    pub async fn abort(mut self) -> Result<(), FileHostError> {
         self.cleanup = false;
         match tokio::fs::remove_file(&self.temp_path).await {
             Ok(_) => Ok(()),
@@ -62,7 +62,7 @@ impl StagedFile {
     }
 
     /// Returns a target storage path of this [`StagedFile`]
-    pub fn path(&self) -> &StoragePath {
+    pub fn path(&self) -> &FileHostPath {
         &self.path
     }
 }
@@ -95,7 +95,7 @@ impl FileWriter {
     }
 
     /// Writes data to the staged file
-    pub async fn write(&mut self, data: impl AsRef<[u8]>) -> Result<(), FileStorageError> {
+    pub async fn write(&mut self, data: impl AsRef<[u8]>) -> Result<(), FileHostError> {
         let bytes = data.as_ref();
 
         self.writer.write_all(bytes).await?;
@@ -107,7 +107,7 @@ impl FileWriter {
     /// Writers data from the asynchronous readet into the staged file
     ///
     /// The reader is consumed until EOF
-    pub async fn write_reader<R>(&mut self, reader: R) -> Result<(), FileStorageError>
+    pub async fn write_reader<R>(&mut self, reader: R) -> Result<(), FileHostError>
     where
         R: AsyncRead + Unpin,
     {
@@ -124,13 +124,13 @@ impl FileWriter {
         &mut self,
         reader: R,
         mut callback: F,
-    ) -> std::result::Result<(), FileStorageError>
+    ) -> std::result::Result<(), FileHostError>
     where
         R: AsyncRead + Unpin,
-        F: FnMut(&[u8]) -> Result<(), FileStorageError>,
+        F: FnMut(&[u8]) -> Result<(), FileHostError>,
     {
         let mut reader = ReaderStream::with_capacity(reader, 32 * 1024);
-        while let Some(chunk) = reader.try_next().await.map_err(FileStorageError::from)? {
+        while let Some(chunk) = reader.try_next().await.map_err(FileHostError::from)? {
             callback(&chunk)?;
             self.write(chunk).await?;
         }
@@ -139,7 +139,7 @@ impl FileWriter {
     }
 
     /// Atomically publishes the staged file at its target path
-    pub async fn commit(mut self) -> Result<u64, FileStorageError> {
+    pub async fn commit(mut self) -> Result<u64, FileHostError> {
         self.writer.flush().await?;
         self.staged.commit().await?;
 
@@ -147,7 +147,7 @@ impl FileWriter {
     }
 
     /// Aborts the writer and removes its temporary file
-    pub async fn abort(self) -> Result<(), FileStorageError> {
+    pub async fn abort(self) -> Result<(), FileHostError> {
         self.staged.abort().await
     }
 
@@ -173,13 +173,13 @@ impl ForeignUploader {
         &self.staged.temp_path
     }
 
-    pub async fn size_bytes(&self) -> Result<u64, FileStorageError> {
+    pub async fn size_bytes(&self) -> Result<u64, FileHostError> {
         let meta = tokio::fs::metadata(&self.staged.temp_path).await?;
         Ok(meta.len())
     }
 
     /// Finishes the upload and commits the staged file
-    pub async fn commit(self) -> Result<u64, FileStorageError> {
+    pub async fn commit(self) -> Result<u64, FileHostError> {
         let meta = tokio::fs::metadata(&self.staged.temp_path).await?;
         let written = meta.len();
 
@@ -189,7 +189,7 @@ impl ForeignUploader {
     }
 
     /// Aborts the uploader and removes its temporary file
-    pub async fn abort(self) -> Result<(), FileStorageError> {
+    pub async fn abort(self) -> Result<(), FileHostError> {
         self.staged.abort().await
     }
 }
