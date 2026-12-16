@@ -4,7 +4,7 @@ use imfield_snowflake::FlakeIdStr;
 
 use crate::{
     common::mime::{MimeKind, MimeType},
-    files::{FileHostLayout, FileHostPath},
+    fs::{FileHostLayout, FileHostPath},
 };
 
 /// Represents the original file uploaded to the storage

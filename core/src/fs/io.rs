@@ -12,7 +12,7 @@ use tokio_util::io::ReaderStream;
 
 use crate::{
     common::utils::{fs::create_parents, futures::asyncify},
-    files::{FileHostError, FileHostPath},
+    fs::{FileHostError, FileHostPath},
 };
 
 /// A file staged for atomic publication

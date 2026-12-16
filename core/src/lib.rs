@@ -7,4 +7,4 @@ pub mod domains;
 pub mod library;
 pub mod services;
 
-pub mod files;
+pub mod fs;

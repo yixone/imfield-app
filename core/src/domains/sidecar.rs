@@ -4,7 +4,7 @@ use imfield_snowflake::FlakeIdStr;
 
 use crate::{
     common::mime::MimeType,
-    files::{FileHostPath, path::FileHostLayout},
+    fs::{FileHostPath, path::FileHostLayout},
 };
 
 pub const THUMBNAIL_WIDTH: u32 = 400;

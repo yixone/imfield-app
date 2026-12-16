@@ -5,7 +5,7 @@ use crate::{
         fs::{create_parents, remove_parents},
         futures::asyncify,
     },
-    files::{
+    fs::{
         FileHostError, FileHostPath,
         io::{FileReader, FileWriter, ForeignUploader, LocalFile, StagedFile},
         path::FileHostLayout,
