@@ -3,7 +3,7 @@ use std::time::Duration;
 use imfield_snowflake::FlakeIdStr;
 
 use crate::files::{
-    host::{FileHostLayout, FileHostPath},
+    host::FileHostPath,
     mime::{MimeKind, MimeType},
 };
 
@@ -26,7 +26,7 @@ pub struct File {
 impl File {
     /// Creates a new [`File`]
     pub fn new(id: FlakeIdStr, data: NewFileData) -> Self {
-        let path = FileHostLayout::original(&id);
+        let path = FileHostPath::original(&id);
 
         File {
             id,

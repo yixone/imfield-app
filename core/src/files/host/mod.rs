@@ -6,4 +6,4 @@ pub mod path;
 pub use error::FileHostError;
 pub use io::{FileReader, FileWriter, ForeignUploader, LocalFile, StagedFile};
 
-pub use path::{FileHostLayout, FileHostPath};
+pub use path::FileHostPath;
