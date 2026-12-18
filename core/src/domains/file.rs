@@ -26,7 +26,7 @@ pub struct File {
 impl File {
     /// Creates a new [`File`]
     pub fn new(id: FlakeIdStr, data: NewFileData) -> Self {
-        let path = FileHostPath::original(&id);
+        let path = FileHostPath::new_original(&id);
 
         File {
             id,

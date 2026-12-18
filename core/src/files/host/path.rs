@@ -3,6 +3,7 @@ use imfield_snowflake::FlakeIdStr;
 use crate::{common::utils, domains::sidecar::SidecarKind};
 
 const FILES_DIR: &str = "originals";
+const TEMP_DIR: &str = "temp";
 
 /// A relative path identifying a file within the `file host`
 #[derive(Debug, Clone)]
@@ -21,21 +22,21 @@ impl FileHostPath {
     /// SplitMix64 transformation of the snowflake id
     ///
     /// The original ID is preserved as the file name
-    pub fn original(id: &FlakeIdStr) -> FileHostPath {
+    pub fn new_original(id: &FlakeIdStr) -> FileHostPath {
         FileHostPath::sharded(id).push("original")
     }
 
     /// Returns the storage path for a sidecar file
     ///
     /// Each sidecar is identified by its file ID and [`SidecarKind`]
-    pub fn sidecar(id: &FlakeIdStr, kind: SidecarKind) -> FileHostPath {
+    pub fn new_sidecar(id: &FlakeIdStr, kind: SidecarKind) -> FileHostPath {
         FileHostPath::sharded(id).push(kind.as_str())
     }
 
-    /// Creates a temporary path
-    pub fn temp_file(id: &FlakeIdStr) -> FileHostPath {
-        let rand = imfield_base62::random_str(6);
-        FileHostPath::sharded(id).push(format!("~{rand}"))
+    /// Creates a new temporary path
+    pub fn new_temp() -> FileHostPath {
+        let rand = imfield_base62::random_str(8);
+        FileHostPath(TEMP_DIR.into()).push(format!("~{rand}"))
     }
 
     fn sharded(id: &FlakeIdStr) -> FileHostPath {

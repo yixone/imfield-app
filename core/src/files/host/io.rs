@@ -78,14 +78,14 @@ impl Drop for StagedFile {
 }
 
 /// Writes data to a [`StagedFile`]
-pub struct FileWriter {
+pub struct FileHostWriter {
     staged: StagedFile,
     writer: BufWriter<File>,
     bytes_written: u64,
 }
 
-impl FileWriter {
-    /// Creates a new [`FileWriter`]
+impl FileHostWriter {
+    /// Creates a new [`FileHostWriter`]
     pub fn new(staged: StagedFile, writer: BufWriter<File>) -> Self {
         Self {
             staged,
