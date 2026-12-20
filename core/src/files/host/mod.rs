@@ -2,7 +2,7 @@ use std::{io::SeekFrom, path::PathBuf};
 
 use tokio::{
     fs::File,
-    io::{AsyncSeekExt, BufReader, BufWriter},
+    io::{AsyncSeekExt, BufReader},
 };
 
 use crate::common::utils::{
@@ -10,14 +10,16 @@ use crate::common::utils::{
     futures::asyncify,
 };
 
-mod desc;
+mod stage;
+
+pub use stage::StorageStage;
 
 mod error;
 mod io;
 mod path;
 
 pub use error::FileHostError;
-pub use io::{FileHostWriter, FileReader, ForeignUploader, LocalFile, StagedFile};
+pub use io::{FileReader, LocalFile};
 pub use path::FileHostPath;
 
 #[derive(Debug)]
@@ -40,40 +42,13 @@ impl FileHost {
         self.root.join(path.as_ref().as_str())
     }
 
-    /// Creates a writer for a new staged file
-    ///
-    /// The target path must not already exist
-    pub async fn create_writer(
-        &self,
-        path: impl AsRef<FileHostPath>,
-    ) -> Result<FileHostWriter, FileHostError> {
-        let staged = self.stage(path).await?;
-
-        let file = File::create_new(&staged.temp_path).await?;
-        let writer = BufWriter::with_capacity(self.buf_size, file);
-
-        Ok(FileHostWriter::new(staged, writer))
-    }
-
-    /// Creates a foreign uploader for a new staged file
-    ///
-    /// The returned [`ForeignUploader`] provides a temporary filesystem path
-    /// where an external process or another writer can create the file
-    ///
-    /// The target path must not already exists
-    pub async fn create_uploader(
-        &self,
-        path: impl AsRef<FileHostPath>,
-    ) -> Result<ForeignUploader, FileHostError> {
-        let staged = self.stage(path).await?;
-
-        Ok(ForeignUploader::new(staged))
-    }
-
     /// Creates a staged file for the specified storage path
     ///
     /// The target path must not already exists
-    async fn stage(&self, path: impl AsRef<FileHostPath>) -> Result<StagedFile, FileHostError> {
+    pub async fn create(
+        &self,
+        path: impl AsRef<FileHostPath>,
+    ) -> Result<StorageStage, FileHostError> {
         let path = path.as_ref();
 
         let dest_path = self.realpath(path);
@@ -81,14 +56,13 @@ impl FileHost {
             return Err(FileHostError::AlreadyExists);
         }
 
-        let temp_path = {
-            let path = FileHostPath::new_temp();
-            self.realpath(path)
-        };
+        let temp_path = self.realpath(FileHostPath::new_temp());
 
         create_parents(&temp_path).await?;
 
-        Ok(StagedFile::new(temp_path, dest_path, path.clone(), true))
+        let file = File::create_new(&temp_path).await?;
+
+        Ok(StorageStage::new(file, temp_path, dest_path))
     }
 
     /// Opens a locally stored file
