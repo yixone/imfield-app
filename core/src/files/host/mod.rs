@@ -10,6 +10,8 @@ use crate::common::utils::{
     futures::asyncify,
 };
 
+mod desc;
+
 mod error;
 mod io;
 mod path;
