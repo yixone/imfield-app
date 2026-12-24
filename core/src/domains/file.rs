@@ -3,8 +3,8 @@ use std::time::Duration;
 use imfield_snowflake::FlakeIdStr;
 
 use crate::files::{
-    host::FileHostPath,
     mime::{MimeKind, MimeType},
+    storage::FileStoragePath,
 };
 
 /// Represents the original file uploaded to the storage
@@ -16,7 +16,7 @@ pub struct File {
     pub status: FileStatus,
     pub original_filename: Option<String>,
     pub sha256_checksum: Vec<u8>,
-    pub path: FileHostPath,
+    pub path: FileStoragePath,
     pub size_bytes: u64,
     pub duration: Option<Duration>,
     pub dimension: Option<(u32, u32)>,
@@ -26,7 +26,7 @@ pub struct File {
 impl File {
     /// Creates a new [`File`]
     pub fn new(id: FlakeIdStr, data: NewFileData) -> Self {
-        let path = FileHostPath::new_original(&id);
+        let path = FileStoragePath::new_original(&id);
 
         File {
             id,

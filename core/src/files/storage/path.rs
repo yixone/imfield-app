@@ -5,11 +5,11 @@ use crate::{common::utils, domains::sidecar::SidecarKind};
 const FILES_DIR: &str = "originals";
 const TEMP_DIR: &str = "temp";
 
-/// A relative path identifying a file within the `file host`
+/// A relative path identifying a file within the `file storage`
 #[derive(Debug, Clone)]
-pub struct FileHostPath(String);
+pub struct FileStoragePath(String);
 
-impl FileHostPath {
+impl FileStoragePath {
     /// Returns the storage key as a string slice
     pub fn as_str(&self) -> &str {
         &self.0
@@ -22,26 +22,26 @@ impl FileHostPath {
     /// SplitMix64 transformation of the snowflake id
     ///
     /// The original ID is preserved as the file name
-    pub fn new_original(id: &FlakeIdStr) -> FileHostPath {
-        FileHostPath::sharded(id).push("original")
+    pub fn new_original(id: &FlakeIdStr) -> FileStoragePath {
+        FileStoragePath::sharded(id).push("original")
     }
 
     /// Returns the storage path for a sidecar file
     ///
     /// Each sidecar is identified by its file ID and [`SidecarKind`]
-    pub fn new_sidecar(id: &FlakeIdStr, kind: SidecarKind) -> FileHostPath {
-        FileHostPath::sharded(id).push(kind.as_str())
+    pub fn new_sidecar(id: &FlakeIdStr, kind: SidecarKind) -> FileStoragePath {
+        FileStoragePath::sharded(id).push(kind.as_str())
     }
 
     /// Creates a new temporary path
-    pub fn new_temp() -> FileHostPath {
+    pub fn new_temp() -> FileStoragePath {
         let rand = imfield_base62::random_str(8);
-        FileHostPath(TEMP_DIR.into()).push(format!("~{rand}"))
+        FileStoragePath(TEMP_DIR.into()).push(format!("~{rand}"))
     }
 
-    fn sharded(id: &FlakeIdStr) -> FileHostPath {
+    fn sharded(id: &FlakeIdStr) -> FileStoragePath {
         let mixed = mix_flake(id);
-        FileHostPath(format!(
+        FileStoragePath(format!(
             "{FILES_DIR}/{}/{}/{}",
             &mixed[..2],
             &mixed[2..4],
@@ -60,18 +60,18 @@ impl FileHostPath {
 
         path.push_str(seg);
 
-        FileHostPath(path)
+        FileStoragePath(path)
     }
 }
 
-impl std::fmt::Display for FileHostPath {
+impl std::fmt::Display for FileStoragePath {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         self.0.fmt(f)
     }
 }
 
-impl AsRef<FileHostPath> for FileHostPath {
-    fn as_ref(&self) -> &FileHostPath {
+impl AsRef<FileStoragePath> for FileStoragePath {
+    fn as_ref(&self) -> &FileStoragePath {
         self
     }
 }

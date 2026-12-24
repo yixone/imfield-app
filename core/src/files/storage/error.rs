@@ -1,5 +1,5 @@
 #[derive(Debug)]
-pub enum FileHostError {
+pub enum FileStorageError {
     /// The file at the specified path was not found in the storage
     FileNotFound,
 
@@ -20,19 +20,19 @@ pub enum FileHostError {
     Io(std::io::Error),
 }
 
-impl From<std::io::Error> for FileHostError {
+impl From<std::io::Error> for FileStorageError {
     fn from(err: std::io::Error) -> Self {
-        FileHostError::Io(err)
+        FileStorageError::Io(err)
     }
 }
 
-impl std::fmt::Display for FileHostError {
+impl std::fmt::Display for FileStorageError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(f, "{self:?}")
     }
 }
 
-impl std::error::Error for FileHostError {
+impl std::error::Error for FileStorageError {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
             Self::Io(e) => Some(e),
