@@ -1,5 +1,8 @@
 mod connection;
+
+pub mod error;
 pub mod types;
 pub mod utils;
 
-pub use connection::{DatabaseConfig, DatabaseConnection};
+pub use connection::DatabaseConnection;
+pub use error::DatabaseError;

@@ -1,12 +1,55 @@
-use std::path::PathBuf;
+use std::path::Path;
 
-pub struct DatabaseConfig {
-    pub max_connections: usize,
-    pub use_auto_vacuum: bool,
-    pub db_file: PathBuf,
-}
+use sqlx::{
+    migrate,
+    sqlite::{SqliteAutoVacuum, SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions},
+};
 
+use crate::{common::utils, infra::db::DatabaseError};
+
+/// SQLite database migrator
+///
+/// Uses migrations from the `/core/migrations` directory
+static MIGRATOR: sqlx::migrate::Migrator = migrate!();
+
+/// An opened SQLite database
+///
+/// Provides access to the database through a connection pool
 #[derive(Clone)]
 pub struct DatabaseConnection {
-    // todo!
+    pool: sqlx::SqlitePool,
+}
+
+impl DatabaseConnection {
+    /// Opens an [`DatabaseConnection`] from a file at the specified path
+    ///
+    /// Creates the database file and its parent directories if they do not exist
+    pub async fn open(path: impl AsRef<Path>, max_conn: u32) -> Result<Self, DatabaseError> {
+        Self::_open(path.as_ref(), max_conn).await
+    }
+
+    /// Applies migrations to an open database
+    pub async fn migrate(&self) -> Result<(), DatabaseError> {
+        MIGRATOR
+            .run(&self.pool)
+            .await
+            .map_err(|e| DatabaseError::Sqlx(sqlx::Error::Migrate(Box::new(e))))
+    }
+
+    async fn _open(path: &Path, max_conn: u32) -> Result<Self, DatabaseError> {
+        utils::fs::create_parents(path).await?;
+
+        let pool = SqlitePoolOptions::new()
+            .max_connections(max_conn)
+            .connect_with(
+                SqliteConnectOptions::new()
+                    .filename(path)
+                    .create_if_missing(true)
+                    .auto_vacuum(SqliteAutoVacuum::Incremental)
+                    .journal_mode(SqliteJournalMode::Wal),
+            )
+            .await?;
+
+        Ok(DatabaseConnection { pool })
+    }
 }
