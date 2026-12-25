@@ -8,17 +8,17 @@ use crate::common::utils::{
 };
 
 mod desc;
+mod io;
 mod stage;
 
-pub use desc::{ReadDescriptor, StageDescriptor};
-
 mod error;
-mod io;
 mod path;
 
 pub use error::FileStorageError;
-pub use io::{StageWriter, StorageReader};
 pub use path::FileStoragePath;
+
+pub use desc::{ReadDescriptor, StageDescriptor};
+pub use io::{StageWriter, StorageReader};
 
 #[derive(Debug)]
 pub struct FileStorage {
@@ -167,6 +167,7 @@ impl FileStorage {
         let from_cloned = from.clone();
         asyncify(move || imfield_fs_utils::rename_exclusive(from_cloned, to)).await??;
         remove_parents(&self.root, &from).await?;
+
         Ok(())
     }
 

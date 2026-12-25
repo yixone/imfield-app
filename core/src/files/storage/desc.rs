@@ -17,10 +17,12 @@ impl StageDescriptor {
         }
     }
 
+    #[inline]
     pub async fn try_stdio(&self) -> std::io::Result<Stdio> {
         file_to_stdio(&self.desc).await
     }
 
+    #[inline]
     pub fn into_writer(self, buf_cap: usize) -> StageWriter {
         StageWriter::new(self.stage, self.desc, buf_cap)
     }
@@ -49,6 +51,7 @@ impl ReadDescriptor {
         ReadDescriptor { desc, size_bytes }
     }
 
+    #[inline]
     pub async fn try_stdio(&self) -> std::io::Result<Stdio> {
         file_to_stdio(&self.desc).await
     }
