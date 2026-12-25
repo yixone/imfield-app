@@ -1,42 +1,37 @@
-#![allow(async_fn_in_trait)]
+use std::path::PathBuf;
 
-use std::{io::SeekFrom, path::PathBuf};
-
-use tokio::{
-    fs::{File, OpenOptions},
-    io::{AsyncSeekExt, BufReader},
-};
+use tokio::fs::{File, OpenOptions};
 
 use crate::common::utils::{
     fs::{create_parents, remove_parents},
     futures::asyncify,
 };
 
+mod desc;
 mod stage;
 
-pub use stage::StageGuard;
+pub use desc::{ReadDescriptor, StageDescriptor};
 
 mod error;
 mod io;
 mod path;
 
 pub use error::FileStorageError;
-pub use io::{ReadDescriptor, StorageReader, StorageWriter, WriteDescriptor};
+pub use io::{StageWriter, StorageReader};
 pub use path::FileStoragePath;
 
 #[derive(Debug)]
 pub struct FileStorage {
     root: PathBuf,
-    buf_size: usize,
 }
 
 impl FileStorage {
     /// Creates a new [`FileStorage`]
-    pub fn new(root: impl Into<PathBuf>, buf_size: usize) -> Result<Self, FileStorageError> {
+    pub fn new(root: impl Into<PathBuf>) -> Result<Self, FileStorageError> {
         let root = root.into();
         std::fs::create_dir_all(&root)?;
 
-        Ok(FileStorage { root, buf_size })
+        Ok(FileStorage { root })
     }
 
     /// Resolves a logical storage path to its physical filesystem path
@@ -44,10 +39,10 @@ impl FileStorage {
         self.root.join(path.as_ref().as_str())
     }
 
-    async fn _create(
+    pub async fn create(
         &self,
         path: impl AsRef<FileStoragePath>,
-    ) -> Result<(File, PathBuf, PathBuf), FileStorageError> {
+    ) -> Result<StageDescriptor, FileStorageError> {
         let path = path.as_ref();
 
         let dest_path = self.realpath(path);
@@ -61,30 +56,18 @@ impl FileStorage {
 
         let file = File::create_new(&temp_path).await?;
 
-        Ok((file, temp_path, dest_path))
+        Ok(StageDescriptor::new(temp_path, dest_path, file))
     }
 
-    pub async fn create_descriptor(
-        &self,
-        path: impl AsRef<FileStoragePath>,
-    ) -> Result<StageGuard<WriteDescriptor>, FileStorageError> {
-        let (file, temp_path, dest_path) = self._create(path).await?;
-        let desc = WriteDescriptor::new(file);
-
-        Ok(StageGuard::new(desc, temp_path, dest_path))
-    }
-
+    #[inline]
     pub async fn create_writer(
         &self,
         path: impl AsRef<FileStoragePath>,
-    ) -> Result<StageGuard<StorageWriter>, FileStorageError> {
-        let (file, temp_path, dest_path) = self._create(path).await?;
-        let writer = StorageWriter::new(file, 32 * 1024);
-
-        Ok(StageGuard::new(writer, temp_path, dest_path))
+    ) -> Result<StageWriter, FileStorageError> {
+        Ok(self.create(path).await?.into_writer(32 * 1024))
     }
 
-    pub async fn get_read_descriptor(
+    pub async fn get(
         &self,
         path: impl AsRef<FileStoragePath>,
     ) -> Result<ReadDescriptor, FileStorageError> {
@@ -94,8 +77,10 @@ impl FileStorage {
             .write(false)
             .open(path)
             .await?;
-        let desc = ReadDescriptor::new(file);
-        Ok(desc)
+        let meta = file.metadata().await?;
+        let size_bytes = meta.len();
+
+        Ok(ReadDescriptor::new(file, size_bytes))
     }
 
     /// Opens a stored file for reading
@@ -105,7 +90,7 @@ impl FileStorage {
         &self,
         path: impl AsRef<FileStoragePath>,
     ) -> Result<StorageReader, FileStorageError> {
-        self.get_reader_seek(path, 0, None).await
+        self.get_reader_range(path, 0, None).await
     }
 
     /// Opens a stored file for reading from a specified byte range
@@ -116,37 +101,14 @@ impl FileStorage {
     /// For example, `start = 10` and `end = Some(19)` reads bytes `10..=19`
     ///
     /// The requested range must be within the file bounds
-    pub async fn get_reader_seek(
+    pub async fn get_reader_range(
         &self,
         path: impl AsRef<FileStoragePath>,
         start: u64,
         end: Option<u64>,
     ) -> Result<StorageReader, FileStorageError> {
-        let path = self.realpath(path);
-        let meta = tokio::fs::metadata(&path).await?;
-
-        if start > meta.len() {
-            return Err(FileStorageError::InvalidSeek);
-        }
-
-        if let Some(end) = end
-            && (end < start || end >= meta.len())
-        {
-            return Err(FileStorageError::InvalidSeek);
-        }
-
-        let mut file = File::open(&path).await?;
-        file.seek(SeekFrom::Start(start)).await?;
-
-        let reader = BufReader::with_capacity(self.buf_size, file);
-
-        Ok(match end {
-            Some(end) => {
-                let to_read = end.saturating_sub(start) + 1;
-                StorageReader::new(reader, to_read)
-            }
-            None => StorageReader::new(reader, meta.len() - start),
-        })
+        let file = self.get(path).await?;
+        file.into_reader_range(32 * 1024, start, end).await
     }
 
     /// Returns disk usage statistics for the storage filesystem
