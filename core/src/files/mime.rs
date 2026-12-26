@@ -33,9 +33,9 @@ macro_rules! mime {
             }
 
             /// Returns the [`MimeKind`] of the current [`MimeType`]
-            pub const fn kind(&self) -> $crate::files::MimeKind {
+            pub const fn kind(&self) -> $crate::files::mime::MimeKind {
                 match self {
-                    $(Self::$id => $crate::files::MimeKind::$kind),*
+                    $(Self::$id => $crate::files::mime::MimeKind::$kind),*
                 }
             }
         }
@@ -136,26 +136,15 @@ macro_rules! patterns {
         );* $(;)?
     ) => {
         $(
-            pub const $p_id: &MimePattern = &MimePattern {
-                mime: $crate::files::MimeType::$id,
+            const $p_id: &MimePattern = &MimePattern {
+                mime: $crate::files::mime::MimeType::$id,
                 matcher: |b| $( pattern_matcher!(b, !b.is_empty(), $offset, $($tokens),*) )||+,
             };
         )*
 
-        pub const PATTERNS: &[&MimePattern] = &[
+        const PATTERNS: &[&MimePattern] = &[
             $( $p_id ),*
         ];
-
-        impl $crate::files::MimeType {
-            pub fn pattern(&self) -> Option<&'static MimePattern> {
-                match self {
-                    $(
-                        Self::$id => Some($p_id),
-                    )*
-                    Self::OctetStream => None
-                }
-            }
-        }
     };
 }
 
