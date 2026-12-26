@@ -1,5 +1,6 @@
 /// A color stored as a 32-bit integer (8 bits for each color channel)
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, sqlx::Type)]
+#[sqlx(transparent)]
 pub struct Color(pub(crate) i32);
 
 impl Color {

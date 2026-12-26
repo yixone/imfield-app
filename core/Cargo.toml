@@ -10,6 +10,10 @@ imfield-snowflake = { workspace = true }
 
 chrono = { workspace = true }
 
+serde = { workspace = true, features = ["derive"] }
+
+sqlx = { workspace = true, features = ["sqlite", "runtime-tokio", "chrono"] }
+
 futures = { workspace = true }
 tokio = { workspace = true, features = [
     "macros",
@@ -19,3 +23,5 @@ tokio = { workspace = true, features = [
     "rt-multi-thread",
 ] }
 tokio-util = { workspace = true, features = ["io"] }
+
+toml = { workspace = true }

@@ -1,81 +1,48 @@
-use std::{io::SeekFrom, path::PathBuf};
+use std::path::PathBuf;
 
-use crate::{
-    common::{
-        errors::FileStorageError,
-        utils::{
-            fs::{create_parents, remove_parents},
-            futures::asyncify,
-        },
-    },
-    files::{StoragePath, path::StorageLayout},
+use tokio::fs::{File, OpenOptions};
+
+use crate::common::utils::{
+    fs::{create_parents, remove_parents},
+    futures::asyncify,
 };
 
-mod types;
+mod desc;
+mod io;
+mod stage;
 
-use tokio::{
-    fs::File,
-    io::{AsyncSeekExt, BufReader, BufWriter},
-};
-pub use types::{FileReader, FileWriter, ForeignUploader, LocalFile, StagedFile};
+mod error;
+mod path;
 
-/// Managed file storage
+pub use error::FileStorageError;
+pub use path::FileStoragePath;
+
+pub use desc::{ReadDescriptor, StageDescriptor};
+pub use io::{StageWriter, StorageReader};
+
+#[derive(Debug)]
 pub struct FileStorage {
-    root_dir: PathBuf,
-    buf_size: usize,
+    root: PathBuf,
 }
 
 impl FileStorage {
     /// Creates a new [`FileStorage`]
-    pub fn new(root: impl Into<PathBuf>, buf_size: usize) -> Result<Self, FileStorageError> {
+    pub fn new(root: impl Into<PathBuf>) -> Result<Self, FileStorageError> {
         let root = root.into();
         std::fs::create_dir_all(&root)?;
 
-        Ok(FileStorage {
-            root_dir: root,
-            buf_size,
-        })
+        Ok(FileStorage { root })
     }
 
     /// Resolves a logical storage path to its physical filesystem path
-    pub fn realpath(&self, path: impl AsRef<StoragePath>) -> PathBuf {
-        self.root_dir.join(path.as_ref().as_str())
+    pub fn realpath(&self, path: impl AsRef<FileStoragePath>) -> PathBuf {
+        self.root.join(path.as_ref().as_str())
     }
 
-    /// Creates a writer for a new staged file
-    ///
-    /// The target path must not already exist
-    pub async fn create_writer(
+    pub async fn create(
         &self,
-        path: impl AsRef<StoragePath>,
-    ) -> Result<FileWriter, FileStorageError> {
-        let staged = self.stage(path).await?;
-
-        let file = File::create_new(&staged.temp_path).await?;
-        let writer = BufWriter::with_capacity(self.buf_size, file);
-
-        Ok(FileWriter::new(staged, writer))
-    }
-
-    /// Creates a foreign uploader for a new staged file
-    ///
-    /// The returned [`ForeignUploader`] provides a temporary filesystem path
-    /// where an external process or another writer can create the file
-    ///
-    /// The target path must not already exists
-    pub async fn create_uploader(
-        &self,
-        path: impl AsRef<StoragePath>,
-    ) -> Result<ForeignUploader, FileStorageError> {
-        let staged = self.stage(path).await?;
-
-        Ok(ForeignUploader::new(staged))
-    }
-
-    /// Creates a staged file for the specified storage path
-    ///
-    /// The target path must not already exists
-    async fn stage(&self, path: impl AsRef<StoragePath>) -> Result<StagedFile, FileStorageError> {
+        path: impl AsRef<FileStoragePath>,
+    ) -> Result<StageDescriptor, FileStorageError> {
         let path = path.as_ref();
 
         let dest_path = self.realpath(path);
@@ -83,28 +50,37 @@ impl FileStorage {
             return Err(FileStorageError::AlreadyExists);
         }
 
-        let temp_path = {
-            let path = StorageLayout::temp_path(path.clone())?;
-            self.realpath(path)
-        };
+        let temp_path = self.realpath(FileStoragePath::new_temp());
 
         create_parents(&temp_path).await?;
 
-        Ok(StagedFile::new(temp_path, dest_path, path.clone(), true))
+        let file = File::create_new(&temp_path).await?;
+
+        Ok(StageDescriptor::new(temp_path, dest_path, file))
     }
 
-    /// Opens a locally stored file
-    ///
-    /// Returns a [`LocalFile`] containing the physical filesystem path of the
-    /// stored file
-    pub async fn get_local(
+    #[inline]
+    pub async fn create_writer(
         &self,
-        path: impl AsRef<StoragePath>,
-    ) -> Result<LocalFile, FileStorageError> {
-        let path = self.realpath(path);
-        let meta = tokio::fs::metadata(&path).await?;
+        path: impl AsRef<FileStoragePath>,
+    ) -> Result<StageWriter, FileStorageError> {
+        Ok(self.create(path).await?.into_writer(32 * 1024))
+    }
 
-        Ok(LocalFile::new(path, meta.len()))
+    pub async fn get(
+        &self,
+        path: impl AsRef<FileStoragePath>,
+    ) -> Result<ReadDescriptor, FileStorageError> {
+        let path = self.realpath(path);
+        let file = OpenOptions::new()
+            .read(true)
+            .write(false)
+            .open(path)
+            .await?;
+        let meta = file.metadata().await?;
+        let size_bytes = meta.len();
+
+        Ok(ReadDescriptor::new(file, size_bytes))
     }
 
     /// Opens a stored file for reading
@@ -112,9 +88,9 @@ impl FileStorage {
     /// The reader starts at the beginning of the file and reads until EOF
     pub async fn get_reader(
         &self,
-        path: impl AsRef<StoragePath>,
-    ) -> Result<FileReader, FileStorageError> {
-        self.get_reader_seek(path, 0, None).await
+        path: impl AsRef<FileStoragePath>,
+    ) -> Result<StorageReader, FileStorageError> {
+        self.get_reader_range(path, 0, None).await
     }
 
     /// Opens a stored file for reading from a specified byte range
@@ -125,42 +101,19 @@ impl FileStorage {
     /// For example, `start = 10` and `end = Some(19)` reads bytes `10..=19`
     ///
     /// The requested range must be within the file bounds
-    pub async fn get_reader_seek(
+    pub async fn get_reader_range(
         &self,
-        path: impl AsRef<StoragePath>,
+        path: impl AsRef<FileStoragePath>,
         start: u64,
         end: Option<u64>,
-    ) -> Result<FileReader, FileStorageError> {
-        let path = self.realpath(path);
-        let meta = tokio::fs::metadata(&path).await?;
-
-        if start > meta.len() {
-            return Err(FileStorageError::InvalidSeek);
-        }
-
-        if let Some(end) = end
-            && (end < start || end >= meta.len())
-        {
-            return Err(FileStorageError::InvalidSeek);
-        }
-
-        let mut file = File::open(&path).await?;
-        file.seek(SeekFrom::Start(start)).await?;
-
-        let reader = BufReader::with_capacity(self.buf_size, file);
-
-        Ok(match end {
-            Some(end) => {
-                let to_read = end.saturating_sub(start) + 1;
-                FileReader::new(reader, to_read)
-            }
-            None => FileReader::new(reader, meta.len() - start),
-        })
+    ) -> Result<StorageReader, FileStorageError> {
+        let file = self.get(path).await?;
+        file.into_reader_range(32 * 1024, start, end).await
     }
 
     /// Returns disk usage statistics for the storage filesystem
     pub async fn disk_usage(&self) -> Result<imfield_fs_utils::FileSystemSpace, FileStorageError> {
-        let path = self.root_dir.to_path_buf();
+        let path = self.root.to_path_buf();
         let stats = asyncify(move || imfield_fs_utils::storage_stats(path)).await??;
         Ok(stats)
     }
@@ -175,7 +128,10 @@ impl FileStorage {
     }
 
     /// Returns whether a file exists at the specified storage path
-    pub async fn exists(&self, path: impl AsRef<StoragePath>) -> Result<bool, FileStorageError> {
+    pub async fn exists(
+        &self,
+        path: impl AsRef<FileStoragePath>,
+    ) -> Result<bool, FileStorageError> {
         let path = self.realpath(path);
         let exists = tokio::fs::try_exists(path).await?;
         Ok(exists)
@@ -184,8 +140,8 @@ impl FileStorage {
     /// Renames a stored file to another storage path
     pub async fn rename(
         &self,
-        from: impl AsRef<StoragePath>,
-        to: impl AsRef<StoragePath>,
+        from: impl AsRef<FileStoragePath>,
+        to: impl AsRef<FileStoragePath>,
     ) -> Result<(), FileStorageError> {
         let from = self.realpath(from);
         let to = self.realpath(to);
@@ -193,15 +149,15 @@ impl FileStorage {
         create_parents(&to).await?;
 
         tokio::fs::rename(&from, to).await?;
-        remove_parents(&self.root_dir, &from).await?;
+        remove_parents(&self.root, &from).await?;
         Ok(())
     }
 
     /// Exclusively renames a stored file to another storage path
     pub async fn rename_exclusive(
         &self,
-        from: impl AsRef<StoragePath>,
-        to: impl AsRef<StoragePath>,
+        from: impl AsRef<FileStoragePath>,
+        to: impl AsRef<FileStoragePath>,
     ) -> Result<(), FileStorageError> {
         let from = self.realpath(from);
         let to = self.realpath(to);
@@ -210,17 +166,21 @@ impl FileStorage {
 
         let from_cloned = from.clone();
         asyncify(move || imfield_fs_utils::rename_exclusive(from_cloned, to)).await??;
-        remove_parents(&self.root_dir, &from).await?;
+        remove_parents(&self.root, &from).await?;
+
         Ok(())
     }
 
     /// Removes a stored file
-    pub async fn remove(&self, path: impl AsRef<StoragePath>) -> Result<bool, FileStorageError> {
+    pub async fn remove(
+        &self,
+        path: impl AsRef<FileStoragePath>,
+    ) -> Result<bool, FileStorageError> {
         let path = self.realpath(path);
 
         match tokio::fs::remove_file(&path).await {
             Ok(_) => {
-                remove_parents(&self.root_dir, &path).await?;
+                remove_parents(&self.root, &path).await?;
                 Ok(true)
             }
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(false),
