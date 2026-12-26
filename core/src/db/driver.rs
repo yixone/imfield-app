@@ -5,7 +5,7 @@ use sqlx::{
     sqlite::{SqliteAutoVacuum, SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions},
 };
 
-use crate::{common::utils, infra::db::DatabaseError};
+use crate::{common::utils, db::DatabaseError};
 
 /// SQLite database migrator
 ///
