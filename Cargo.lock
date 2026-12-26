@@ -660,6 +660,7 @@ version = "0.1.0"
 dependencies = [
  "imfield-base62",
  "serde",
+ "sqlx",
 ]
 
 [[package]]

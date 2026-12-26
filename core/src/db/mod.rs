@@ -1,3 +1,6 @@
+pub mod dtos;
+pub mod repositories;
+
 mod driver;
 mod error;
 
