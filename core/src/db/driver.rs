@@ -5,7 +5,13 @@ use sqlx::{
     sqlite::{SqliteAutoVacuum, SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions},
 };
 
-use crate::{common::utils, db::DatabaseError};
+use crate::{
+    common::utils,
+    db::{
+        DatabaseError, DbRepositories,
+        repositories::{AssetsDbRepository, FilesDbRepository, SidecarsDbRepository},
+    },
+};
 
 /// SQLite database migrator
 ///
@@ -26,6 +32,15 @@ impl DatabaseConnection {
     /// Creates the database file and its parent directories if they do not exist
     pub async fn open(path: impl AsRef<Path>, max_conn: u32) -> Result<Self, DatabaseError> {
         Self::_open(path.as_ref(), max_conn).await
+    }
+
+    /// Initializes the repository context using the current database connection
+    pub fn init_repos(&self) -> DbRepositories {
+        DbRepositories {
+            assets: AssetsDbRepository::new(self.pool.clone()),
+            files: FilesDbRepository::new(self.pool.clone()),
+            sidecars: SidecarsDbRepository::new(self.pool.clone()),
+        }
     }
 
     /// Applies migrations to an open database
