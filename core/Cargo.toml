@@ -12,11 +12,6 @@ chrono = { workspace = true }
 
 serde = { workspace = true, features = ["derive"] }
 
-sea-query = { workspace = true, features = [
-    "backend-sqlite",
-    "derive",
-    "with-chrono",
-] }
 sqlx = { workspace = true, features = ["sqlite", "runtime-tokio", "chrono"] }
 
 futures = { workspace = true }
