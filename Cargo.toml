@@ -11,6 +11,7 @@ members = [
     "crates/base62",
     "crates/fs-utils",
     "crates/snowflake",
+    "crates/db-utils",
 ]
 
 [workspace.package]
@@ -22,6 +23,7 @@ repository = "https://github.com/yixone/imfield-app"
 imfield-core = { path = "core" }
 
 imfield-base62 = { path = "crates/base62" }
+imfield-db-utils = { path = "crates/db-utils" }
 imfield-fs-utils = { path = "crates/fs-utils" }
 imfield-snowflake = { path = "crates/snowflake" }
 

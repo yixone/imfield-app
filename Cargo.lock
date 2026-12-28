@@ -637,6 +637,7 @@ dependencies = [
  "chrono",
  "futures",
  "imfield-base62",
+ "imfield-db-utils",
  "imfield-fs-utils",
  "imfield-snowflake",
  "serde",
@@ -645,6 +646,10 @@ dependencies = [
  "tokio-util",
  "toml",
 ]
+
+[[package]]
+name = "imfield-db-utils"
+version = "0.1.0"
 
 [[package]]
 name = "imfield-fs-utils"

@@ -4,7 +4,7 @@ use crate::FlakeId;
 ///
 /// For more information, see the [`FlakeId`] documentation
 #[derive(
-    Clone, PartialEq, Eq, PartialOrd, Ord, serde::Deserialize, serde::Serialize, sqlx::Type,
+    Clone, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Deserialize, serde::Serialize, sqlx::Type,
 )]
 #[sqlx(transparent)]
 pub struct FlakeIdStr(String);
