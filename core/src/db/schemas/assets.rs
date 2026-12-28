@@ -1,10 +1,9 @@
 use chrono::{DateTime, Utc};
 use imfield_db_utils_macro::DbSchema;
 use imfield_snowflake::{FlakeId, FlakeIdStr};
-use sea_query::{Expr, ExprTrait, Query};
 use sqlx::prelude::FromRow;
 
-use crate::{common::types::Color, db::schema::files::FileSchemaIden, domains::asset::AssetState};
+use crate::{common::types::Color, domains::asset::AssetState};
 
 #[derive(FromRow, DbSchema)]
 #[schema(name = "assets")]
@@ -22,11 +21,4 @@ pub struct AssetSchema {
     pub created_at: DateTime<Utc>,
     pub updated_at: Option<DateTime<Utc>>,
     pub deleted_at: Option<DateTime<Utc>>,
-}
-
-async fn t() {
-    Query::select()
-        .from("assets")
-        .inner_join("files", Expr::col("assets.file_id").equals("files.id"))
-        .and_where(Expr::col("assets.id").in_tuples([0, 2, 8]));
 }

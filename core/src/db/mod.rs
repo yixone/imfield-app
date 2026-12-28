@@ -1,4 +1,5 @@
-mod schema;
+mod repositories;
+mod schemas;
 
 mod driver;
 mod error;
