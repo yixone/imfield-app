@@ -58,7 +58,7 @@ impl File {
 }
 
 /// File status in the storage
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, sqlx::Type)]
 pub enum FileStatus {
     /// The file exists and is available in the storage
     Available,

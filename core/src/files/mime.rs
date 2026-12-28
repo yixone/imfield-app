@@ -9,10 +9,11 @@ macro_rules! mime {
         /// Represents the MIME type of a file
         ///
         /// Identifies the format and general content type of the file
-        #[derive(Debug, Clone, Copy, PartialEq)]
+        #[derive(Debug, Clone, Copy, PartialEq, sqlx::Type)]
         pub enum MimeType {
             $(
                 $( #[$meta] )*
+                #[sqlx(rename = $mimetype)]
                 $id
             ),*
         }

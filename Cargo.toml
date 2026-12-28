@@ -9,6 +9,8 @@ members = [
 
     # Common crates
     "crates/base62",
+    "crates/db-utils",
+    "crates/db-utils-macro",
     "crates/fs-utils",
     "crates/snowflake",
 ]
@@ -22,16 +24,22 @@ repository = "https://github.com/yixone/imfield-app"
 imfield-core = { path = "core" }
 
 imfield-base62 = { path = "crates/base62" }
+imfield-db-utils = { path = "crates/db-utils" }
+imfield-db-utils-macro = { path = "crates/db-utils-macro" }
 imfield-fs-utils = { path = "crates/fs-utils" }
 imfield-snowflake = { path = "crates/snowflake" }
 
 # --- Extern ---
 chrono = "0.4.42"
 futures = "0.3.32"
+heck = "0.5.0"
 libc = "0.2.189"
+proc-macro2 = "1.0.113"
+quote = "1.0.47"
 rand = "0.10.1"
 sea-query = "1.0.2"
 serde = "1.0.219"
+syn = "3.0.11"
 sqlx = "0.8.5"
 tokio = "1.47.1"
 tokio-util = "0.7.16"

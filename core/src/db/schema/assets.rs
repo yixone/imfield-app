@@ -1,16 +1,13 @@
 use chrono::{DateTime, Utc};
+use imfield_db_utils_macro::DbSchema;
 use imfield_snowflake::{FlakeId, FlakeIdStr};
-use sea_query::enum_def;
-use sqlx::{Row, prelude::FromRow, sqlite::SqliteRow};
+use sea_query::{Expr, ExprTrait, Query};
+use sqlx::prelude::FromRow;
 
-use crate::{
-    common::types::Color,
-    db::utils::{FromRowPrefixed, IdenExt, prefix_col},
-    domains::asset::AssetState,
-};
+use crate::{common::types::Color, db::schema::files::FileSchemaIden, domains::asset::AssetState};
 
-#[derive(FromRow)]
-#[enum_def]
+#[derive(FromRow, DbSchema)]
+#[schema(name = "assets")]
 pub struct AssetSchema {
     pub id: FlakeId,
     pub color: Option<Color>,
@@ -27,35 +24,9 @@ pub struct AssetSchema {
     pub deleted_at: Option<DateTime<Utc>>,
 }
 
-impl IdenExt for AssetSchemaIden {
-    const TABLE_NAME: &'static str = "assets";
-
-    fn all() -> Vec<Self> {
-        vec![
-            Self::Id,
-            Self::Color,
-            Self::Thumbhash,
-            Self::FileId,
-            Self::Title,
-            Self::Caption,
-            Self::SourceUrl,
-            Self::State,
-            Self::ParentId,
-            Self::DuplicateOf,
-            Self::CreatedAt,
-            Self::UpdatedAt,
-            Self::DeletedAt,
-        ]
-    }
-}
-
-impl FromRowPrefixed for AssetSchemaIden {
-    fn from_row_prefixed(row: &SqliteRow, p: &str) -> sqlx::Result<Self> {
-        todo!()
-    }
-
-    fn is_present(row: &SqliteRow, p: &str) -> sqlx::Result<bool> {
-        row.try_get::<Option<FlakeId>, _>(&*prefix_col(AssetSchemaIden::Id, p))
-            .map(|r| r.is_some())
-    }
+async fn t() {
+    Query::select()
+        .from("assets")
+        .inner_join("files", Expr::col("assets.file_id").equals("files.id"))
+        .and_where(Expr::col("assets.id").in_tuples([0, 2, 8]));
 }
