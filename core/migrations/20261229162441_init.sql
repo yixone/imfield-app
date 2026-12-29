@@ -57,8 +57,6 @@ CREATE TABLE assets (
     caption         VARCHAR(512),
     source_url      VARCHAR(512),
 
-    state_kind      VARCHAR(64) NOT NULL,
-
     created_at      TIMESTAMPTZ NOT NULL,
     updated_at      TIMESTAMPTZ,
     deleted_at      TIMESTAMPTZ,
@@ -78,4 +76,20 @@ CREATE TABLE assets (
 );
 
 CREATE INDEX idx_assets_file_id     ON assets(file_id);
-CREATE INDEX idx_assets_state_kind  ON assets(state_kind);
+
+-- Asset processing task
+CREATE TABLE asset_processing (
+    asset_id        BIGINT      NOT NULL,
+    
+    state_kind      VARCHAR(64) NOT NULL,
+    failure         VARCHAR(128), 
+
+    created_at      TIMESTAMPTZ NOT NULL,
+    updated_at      TIMESTAMPTZ,
+
+    retries         INT         NOT NULL,
+
+    PRIMARY KEY (asset_id),
+
+    FOREIGN KEY (asset_id) REFERENCES assets(id) ON DELETE CASCADE,
+);

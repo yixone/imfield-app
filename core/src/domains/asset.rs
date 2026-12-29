@@ -23,7 +23,6 @@ pub struct Asset {
     pub title: Option<String>,
     pub caption: Option<String>,
     pub source_url: Option<String>,
-    pub state: AssetState,
     pub parent_id: Option<FlakeId>,
     pub duplicate_of: Option<FlakeId>,
     pub created_at: DateTime<Utc>,
@@ -62,37 +61,15 @@ impl Asset {
     }
 }
 
-/// Asset lifecycle state
 #[derive(Debug, Clone, Copy)]
-pub enum AssetState {
-    /// The asset has been created and is awaiting processing
+pub enum AssetProcessingState {
     Pending,
-    /// The asset is being processed
     Processing,
-    /// The asset has been processed and is ready for use
+    Failed(AssetProcessingFailure),
     Ready,
-    /// Processing of the asset failed
-    Failed,
 }
 
-impl AssetState {
-    #[inline]
-    pub fn is_pending(&self) -> bool {
-        matches!(self, AssetState::Pending)
-    }
-
-    #[inline]
-    pub fn is_processing(&self) -> bool {
-        matches!(self, AssetState::Processing)
-    }
-
-    #[inline]
-    pub fn is_ready(&self) -> bool {
-        matches!(self, AssetState::Ready)
-    }
-
-    #[inline]
-    pub fn is_failed(&self) -> bool {
-        matches!(self, AssetState::Failed)
-    }
+#[derive(Debug, Clone, Copy)]
+pub enum AssetProcessingFailure {
+    Unknown,
 }
