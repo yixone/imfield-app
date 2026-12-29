@@ -14,7 +14,6 @@ pub struct AssetRow {
     pub caption: Option<String>,
     pub source_url: Option<String>,
     pub state: AssetState,
-    pub parent_id: Option<FlakeId>,
     pub duplicate_of: Option<FlakeId>,
     pub created_at: DateTime<Utc>,
     pub updated_at: Option<DateTime<Utc>>,
