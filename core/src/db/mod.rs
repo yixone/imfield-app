@@ -1,4 +1,4 @@
-mod schema;
+mod rows;
 
 mod driver;
 mod error;

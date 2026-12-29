@@ -5,7 +5,7 @@ use sqlx::prelude::FromRow;
 use crate::{common::types::Color, domains::asset::AssetState};
 
 #[derive(FromRow, Clone)]
-pub struct AssetSchema {
+pub struct AssetRow {
     pub id: FlakeId,
     pub color: Option<Color>,
     pub thumbhash: Vec<u8>,

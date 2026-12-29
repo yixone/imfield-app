@@ -9,7 +9,7 @@ use crate::{
 };
 
 #[derive(FromRow, Clone)]
-pub struct SidecarSchema {
+pub struct SidecarRow {
     pub file_id: FlakeIdStr,
     pub kind: SidecarKind,
     pub path: FileStoragePath,
