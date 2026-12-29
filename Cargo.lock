@@ -650,6 +650,9 @@ dependencies = [
 [[package]]
 name = "imfield-db-utils"
 version = "0.1.0"
+dependencies = [
+ "sqlx",
+]
 
 [[package]]
 name = "imfield-fs-utils"
