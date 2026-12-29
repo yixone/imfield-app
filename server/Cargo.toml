@@ -5,3 +5,4 @@ edition.workspace = true
 repository.workspace = true
 
 [dependencies]
+imfield-core.workspace = true

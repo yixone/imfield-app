@@ -17,6 +17,7 @@ pub struct AssetRow {
     pub created_at: DateTime<Utc>,
     pub updated_at: Option<DateTime<Utc>>,
     pub deleted_at: Option<DateTime<Utc>>,
+    pub processed_at: Option<DateTime<Utc>>,
 }
 
 #[derive(FromRow, Clone)]

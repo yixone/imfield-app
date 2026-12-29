@@ -26,8 +26,10 @@ CREATE INDEX idx_files_mimekind         ON files(mimekind);
 
 -- Derivatives of files uploaded by the user
 CREATE TABLE sidecars (
-    file_id             VARCHAR(32) NOT NULL,
-    kind                VARCHAR(32) NOT NULL,
+    file_id             VARCHAR(32)     NOT NULL,
+    kind                VARCHAR(32)     NOT NULL,
+
+    created_at          TIMESTAMPTZ     NOT NULL,
 
     path                VARCHAR(512)    NOT NULL,
 
@@ -61,6 +63,8 @@ CREATE TABLE assets (
     updated_at      TIMESTAMPTZ,
     deleted_at      TIMESTAMPTZ,
 
+    processed_at    TIMESTAMPTZ,
+
     PRIMARY KEY (id),
 
     FOREIGN KEY (file_id) REFERENCES files(id),
@@ -75,7 +79,7 @@ CREATE TABLE assets (
     )
 );
 
-CREATE INDEX idx_assets_file_id     ON assets(file_id);
+CREATE INDEX idx_assets_file_id ON assets(file_id);
 
 -- Asset processing task
 CREATE TABLE asset_processing (
@@ -91,5 +95,5 @@ CREATE TABLE asset_processing (
 
     PRIMARY KEY (asset_id),
 
-    FOREIGN KEY (asset_id) REFERENCES assets(id) ON DELETE CASCADE,
+    FOREIGN KEY (asset_id) REFERENCES assets(id) ON DELETE CASCADE
 );

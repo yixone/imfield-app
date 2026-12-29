@@ -665,6 +665,9 @@ dependencies = [
 [[package]]
 name = "imfield-server"
 version = "0.1.0"
+dependencies = [
+ "imfield-core",
+]
 
 [[package]]
 name = "imfield-snowflake"

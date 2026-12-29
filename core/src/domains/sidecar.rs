@@ -1,5 +1,6 @@
 use std::time::Duration;
 
+use chrono::{DateTime, Utc};
 use imfield_snowflake::FlakeIdStr;
 
 use crate::files::{mime::MimeType, storage::FileStoragePath};
@@ -19,6 +20,7 @@ pub struct Sidecar {
     pub duration: Option<Duration>,
     pub dimension: Option<(u32, u32)>,
     pub mimetype: MimeType,
+    pub created_at: DateTime<Utc>,
 }
 
 impl Sidecar {
@@ -33,6 +35,7 @@ impl Sidecar {
             duration: data.duration,
             dimension: data.dimension,
             mimetype: data.mimetype,
+            created_at: Utc::now(),
         }
     }
 }

@@ -1,3 +1,4 @@
+use chrono::{DateTime, Utc};
 use imfield_snowflake::FlakeIdStr;
 use sqlx::prelude::FromRow;
 
@@ -16,4 +17,5 @@ pub struct SidecarRow {
     pub width: Option<u32>,
     pub height: Option<u32>,
     pub mimetype: MimeType,
+    pub created_at: DateTime<Utc>,
 }
