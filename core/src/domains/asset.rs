@@ -16,16 +16,22 @@ use crate::{
 #[derive(Debug)]
 pub struct Asset {
     pub id: FlakeId,
+
     pub color: Option<Color>,
     pub thumbhash: Option<Vec<u8>>,
+
     pub file: File,
     pub sidecars: Vec<Sidecar>,
+
     pub title: Option<String>,
     pub caption: Option<String>,
     pub source_url: Option<String>,
+
     pub created_at: DateTime<Utc>,
     pub updated_at: Option<DateTime<Utc>>,
     pub deleted_at: Option<DateTime<Utc>>,
+
+    pub parent_id: Option<FlakeId>,
 
     pub processed_at: Option<DateTime<Utc>>,
     pub processing: Option<AssetProcessing>,
@@ -39,6 +45,7 @@ impl Asset {
         title: Option<String>,
         caption: Option<String>,
         source_url: Option<String>,
+        parent_id: Option<FlakeId>,
     ) -> Self {
         Asset {
             id,
@@ -58,6 +65,7 @@ impl Asset {
                 updated_at: None,
                 retries: 0,
             }),
+            parent_id,
         }
     }
 
@@ -89,7 +97,7 @@ impl Asset {
 /// Asset processing status
 ///
 /// The presence of an entry for an asset indicates that it is being processed
-#[derive(Debug)]
+#[derive(Debug, Clone, Copy)]
 pub struct AssetProcessing {
     pub state: AssetProcessingState,
     pub updated_at: Option<DateTime<Utc>>,

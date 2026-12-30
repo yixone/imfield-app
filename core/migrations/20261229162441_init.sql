@@ -65,9 +65,15 @@ CREATE TABLE assets (
 
     processed_at    TIMESTAMPTZ,
 
+    parent_asset_id BIGINT,
+
     PRIMARY KEY (id),
 
-    FOREIGN KEY (file_id) REFERENCES files(id),
+    FOREIGN KEY (file_id)           REFERENCES files(id),
+    
+    FOREIGN KEY (parent_asset_id)   REFERENCES assets(id)  ON DELETE SET NULL,
+
+    CONSTRAINT  valid_parent    CHECK (id <> parent_asset_id),
 
     CONSTRAINT  valid_dimension CHECK (
         (
