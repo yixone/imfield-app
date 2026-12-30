@@ -41,7 +41,7 @@ impl Sidecar {
 }
 
 /// Sidecar type
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, sqlx::Type)]
 pub enum SidecarKind {
     /// Reduced-size thumbnail for preview
     Thumbnail,

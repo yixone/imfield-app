@@ -1,3 +1,5 @@
+#![allow(unused)]
+
 mod assets;
 mod files;
 mod sidecars;
