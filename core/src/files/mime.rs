@@ -9,10 +9,11 @@ macro_rules! mime {
         /// Represents the MIME type of a file
         ///
         /// Identifies the format and general content type of the file
-        #[derive(Debug, Clone, Copy, PartialEq)]
+        #[derive(Debug, Clone, Copy, PartialEq, sqlx::Type)]
         pub enum MimeType {
             $(
                 $( #[$meta] )*
+                #[sqlx(rename = $mimetype)]
                 $id
             ),*
         }
@@ -78,7 +79,7 @@ impl MimeType {
 }
 
 /// Represents MIME type categories
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, sqlx::Type)]
 pub enum MimeKind {
     /// Image formats (PNG, JPEG, GIF, WebP, etc.)
     Image,

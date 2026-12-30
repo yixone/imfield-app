@@ -110,7 +110,25 @@ pub enum AssetProcessingState {
     Pending,
     Processing,
     Failed(AssetProcessingFailure),
-    Ready,
+}
+
+impl AssetProcessingState {
+    pub fn as_str(&self) -> (&'static str, Option<&'static str>) {
+        match self {
+            AssetProcessingState::Pending => ("pending", None),
+            AssetProcessingState::Processing => ("processing", None),
+            AssetProcessingState::Failed(f) => ("failed", Some(f.as_str())),
+        }
+    }
+
+    pub fn from_string(s: &str, f: Option<&str>) -> Option<Self> {
+        match (s, f) {
+            ("pending", None) => Some(Self::Pending),
+            ("processing", None) => Some(Self::Processing),
+            ("failed", Some(e)) => Some(Self::Failed(AssetProcessingFailure::from_string(e))),
+            _ => None,
+        }
+    }
 }
 
 /// Asset processing error

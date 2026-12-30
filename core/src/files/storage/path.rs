@@ -6,7 +6,8 @@ const FILES_DIR: &str = "originals";
 const TEMP_DIR: &str = "temp";
 
 /// A relative path identifying a file within the `file storage`
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, sqlx::Type)]
+#[sqlx(transparent)]
 pub struct FileStoragePath(String);
 
 impl FileStoragePath {

@@ -3,7 +3,10 @@ use sqlx::prelude::FromRow;
 
 use crate::{
     domains::FileStatus,
-    files::{mime::MimeType, storage::FileStoragePath},
+    files::{
+        mime::{MimeKind, MimeType},
+        storage::FileStoragePath,
+    },
 };
 
 #[derive(FromRow, Clone)]
@@ -18,4 +21,5 @@ pub struct FileRow {
     pub width: Option<u32>,
     pub height: Option<u32>,
     pub mimetype: MimeType,
+    pub mimekind: MimeKind,
 }
