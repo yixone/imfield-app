@@ -117,13 +117,13 @@ impl Asset {
 }
 
 /// Status of an asset's background jobs
-pub struct AssetJobs {
+pub struct AssetJobsState {
     pub id: FlakeId,
     pub meta_extracted_at: Option<DateTime<Utc>>,
     pub sidecars_generated_at: Option<DateTime<Utc>>,
 }
 
-impl AssetJobs {
+impl AssetJobsState {
     #[inline]
     pub fn is_meta_extracted(&self) -> bool {
         self.meta_extracted_at.is_some()

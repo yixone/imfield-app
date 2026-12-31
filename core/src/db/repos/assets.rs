@@ -4,10 +4,10 @@ use sqlx::{QueryBuilder, SqliteConnection};
 use crate::{
     db::{
         DatabaseError,
-        rows::{AssetRow, FileRow, SidecarRow},
+        rows::{AssetJobsRow, AssetRow, FileRow, SidecarRow},
         utils::{IndexableVec, QueryBuilderExt},
     },
-    domains::Asset,
+    domains::{Asset, AssetJobsState},
 };
 
 pub struct AssetsRepository {
@@ -23,7 +23,7 @@ impl AssetsRepository {
         sqlx::query(
             "
             INSERT INTO files (
-                id, status, original_filename,
+                id, status, use_sidecars, original_filename,
                 sha256_checksum, path,
                 size_bytes,
                 mimetype, mimekind
@@ -38,6 +38,7 @@ impl AssetsRepository {
         )
         .bind(&file.id)
         .bind(file.status)
+        .bind(file.use_sidecars)
         .bind(&file.original_filename)
         .bind(&file.sha256_checksum)
         .bind(&file.path)
@@ -73,6 +74,16 @@ impl AssetsRepository {
         .execute(&mut *tx)
         .await?;
 
+        sqlx::query(
+            "
+            INSERT INTO assets_jobs (asset_id)
+            VALUES (?)
+            ",
+        )
+        .bind(asset.id)
+        .execute(&mut *tx)
+        .await?;
+
         tx.commit().await?;
 
         Ok(())
@@ -100,6 +111,38 @@ impl AssetsRepository {
         };
 
         fetch_domain_by_asset_rows(rows, &mut conn).await
+    }
+
+    pub async fn get_jobs_state(
+        &self,
+        id: FlakeId,
+    ) -> Result<Option<AssetJobsState>, DatabaseError> {
+        let mut conn = self.db.acquire().await?;
+
+        let row = sqlx::query_as::<_, AssetJobsRow>("SELECT * FROM assets_jobs WHERE asset_id = ?")
+            .bind(id)
+            .fetch_optional(&mut *conn)
+            .await?;
+
+        Ok(row.map(|r| r.into_domain()))
+    }
+
+    pub async fn delete(&self, id: FlakeId) -> Result<(), DatabaseError> {
+        let mut tx = self.db.begin().await?;
+
+        sqlx::query(
+            "
+            DELETE FROM assets
+            WHERE id = ?
+            ",
+        )
+        .bind(id)
+        .execute(&mut *tx)
+        .await?;
+
+        tx.commit().await?;
+
+        Ok(())
     }
 }
 

@@ -95,5 +95,5 @@ CREATE TABLE assets_jobs (
 
     PRIMARY KEY (asset_id),
 
-    FOREIGN KEY (asset_id)  REFERENCES assets(id)
+    FOREIGN KEY (asset_id)  REFERENCES assets(id) ON DELETE CASCADE
 );
