@@ -8,4 +8,4 @@ mod error;
 pub use driver::DatabaseConnection;
 pub use error::DatabaseError;
 
-pub use repos::*;
+pub use repos::Repositories;

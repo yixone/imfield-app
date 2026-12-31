@@ -7,7 +7,7 @@ use sqlx::prelude::FromRow;
 use crate::{
     common::types::Color,
     db::rows::{FileRow, SidecarRow},
-    domains::{Asset, File, Sidecar},
+    domains::{Asset, AssetJobs, File, Sidecar},
 };
 
 #[derive(FromRow, Clone)]
@@ -70,6 +70,23 @@ impl AssetRow {
             updated_at: self.updated_at,
             deleted_at: self.deleted_at,
             parent_id: self.parent_asset_id,
+        }
+    }
+}
+
+#[derive(FromRow, Clone)]
+pub struct AssetJobsRow {
+    pub id: FlakeId,
+    pub meta_extracted_at: Option<DateTime<Utc>>,
+    pub sidecars_generated_at: Option<DateTime<Utc>>,
+}
+
+impl AssetJobsRow {
+    pub fn into_domain(self) -> AssetJobs {
+        AssetJobs {
+            id: self.id,
+            meta_extracted_at: self.meta_extracted_at,
+            sidecars_generated_at: self.sidecars_generated_at,
         }
     }
 }

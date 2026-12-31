@@ -37,27 +37,20 @@ pub struct Asset {
 
 impl Asset {
     /// Creates a new [`Asset`]
-    pub fn new_pending(
-        id: FlakeId,
-        file: File,
-        title: Option<String>,
-        caption: Option<String>,
-        source_url: Option<String>,
-        parent_id: Option<FlakeId>,
-    ) -> Self {
+    pub fn new(id: FlakeId, file: File, data: NewAssetData) -> Self {
         Asset {
             id,
             color: None,
             thumbhash: None,
             file,
             sidecars: Vec::new(),
-            title,
-            caption,
-            source_url,
+            title: data.title,
+            caption: data.caption,
+            source_url: data.source_url,
             created_at: Utc::now(),
             updated_at: None,
             deleted_at: None,
-            parent_id,
+            parent_id: data.parent_id,
         }
     }
 
@@ -121,4 +114,30 @@ impl Asset {
     pub fn sidecar_kinds(&self) -> HashSet<SidecarKind> {
         self.sidecars.iter().map(|s| s.kind).collect()
     }
+}
+
+/// Status of an asset's background jobs
+pub struct AssetJobs {
+    pub id: FlakeId,
+    pub meta_extracted_at: Option<DateTime<Utc>>,
+    pub sidecars_generated_at: Option<DateTime<Utc>>,
+}
+
+impl AssetJobs {
+    #[inline]
+    pub fn is_meta_extracted(&self) -> bool {
+        self.meta_extracted_at.is_some()
+    }
+
+    #[inline]
+    pub fn is_sidecars_generated(&self) -> bool {
+        self.sidecars_generated_at.is_some()
+    }
+}
+
+pub struct NewAssetData {
+    pub title: Option<String>,
+    pub caption: Option<String>,
+    pub source_url: Option<String>,
+    pub parent_id: Option<FlakeId>,
 }

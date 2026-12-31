@@ -14,6 +14,7 @@ use crate::files::{
 pub struct File {
     pub id: FlakeIdStr,
     pub status: FileStatus,
+    /// If `true`, sidecars can be generated for this file
     pub use_sidecars: bool,
     pub original_filename: Option<String>,
     pub sha256_checksum: Vec<u8>,
