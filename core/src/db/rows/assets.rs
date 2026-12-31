@@ -7,7 +7,7 @@ use sqlx::prelude::FromRow;
 use crate::{
     common::types::Color,
     db::rows::{FileRow, SidecarRow},
-    domains::{Asset, AssetProcessing, AssetProcessingState, File, Sidecar},
+    domains::{Asset, AssetProcessingState, File, Sidecar},
 };
 
 #[derive(FromRow, Clone)]
@@ -27,12 +27,7 @@ pub struct AssetRow {
 }
 
 impl AssetRow {
-    pub fn into_domain(
-        self,
-        f: FileRow,
-        s: Vec<SidecarRow>,
-        p: Option<AssetProcessingRow>,
-    ) -> Asset {
+    pub fn into_domain(self, f: FileRow, s: Vec<SidecarRow>) -> Asset {
         Asset {
             id: self.id,
             color: self.color,
@@ -74,21 +69,6 @@ impl AssetRow {
             updated_at: self.updated_at,
             deleted_at: self.deleted_at,
             parent_id: self.parent_asset_id,
-            processed_at: self.processed_at,
-            processing: p.map(|p| AssetProcessing {
-                state: AssetProcessingState::from_string(&p.state_kind, p.failure.as_deref())
-                    .unwrap_or(AssetProcessingState::Pending), // TEMP DEFAULT!
-                updated_at: p.updated_at,
-            }),
         }
     }
-}
-
-#[derive(FromRow, Clone)]
-pub struct AssetProcessingRow {
-    pub asset_id: FlakeId,
-    pub state_kind: String,
-    pub failure: Option<String>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: Option<DateTime<Utc>>,
 }

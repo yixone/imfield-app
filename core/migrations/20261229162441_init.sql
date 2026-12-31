@@ -87,17 +87,17 @@ CREATE TABLE assets (
 
 CREATE INDEX idx_assets_file_id ON assets(file_id);
 
--- Asset processing task
-CREATE TABLE asset_processing (
-    asset_id        BIGINT      NOT NULL,
+-- TODO: REPLACE WITH `tasks` table
+-- CREATE TABLE asset_processing (
+--     asset_id        BIGINT      NOT NULL,
     
-    state_kind      VARCHAR(64) NOT NULL,
-    failure         VARCHAR(128), 
+--     state_kind      VARCHAR(64) NOT NULL,
+--     failure         VARCHAR(128), 
 
-    created_at      TIMESTAMPTZ NOT NULL,
-    updated_at      TIMESTAMPTZ,
+--     created_at      TIMESTAMPTZ NOT NULL,
+--     updated_at      TIMESTAMPTZ,
 
-    PRIMARY KEY (asset_id),
+--     PRIMARY KEY (asset_id),
 
-    FOREIGN KEY (asset_id) REFERENCES assets(id) ON DELETE CASCADE
-);
+--     FOREIGN KEY (asset_id) REFERENCES assets(id) ON DELETE CASCADE
+-- );

@@ -1,4 +1,3 @@
-use chrono::Utc;
 use imfield_db_utils::{IndexableVec, QueryBuilderExt};
 use imfield_snowflake::FlakeId;
 use sqlx::{QueryBuilder, SqliteConnection};
@@ -6,7 +5,7 @@ use sqlx::{QueryBuilder, SqliteConnection};
 use crate::{
     db::{
         DatabaseError,
-        rows::{AssetProcessingRow, AssetRow, FileRow, SidecarRow},
+        rows::{AssetRow, FileRow, SidecarRow},
     },
     domains::Asset,
 };
@@ -74,24 +73,6 @@ impl AssetsRepository {
         .execute(&mut *tx)
         .await?;
 
-        if let Some(processing) = &asset.processing {
-            sqlx::query(
-                "
-                INSERT INTO asset_processing (
-                    asset_id, state_kind, created_at
-                )
-                VALUES (
-                    ?, ?, ?
-                )
-                ",
-            )
-            .bind(asset.id)
-            .bind(processing.state.as_str().0)
-            .bind(Utc::now())
-            .execute(&mut *tx)
-            .await?;
-        }
-
         tx.commit().await?;
 
         Ok(())
@@ -131,18 +112,7 @@ async fn fetch_domain_by_asset_rows(
         return Ok(vec![]);
     }
 
-    let asset_ids = rows.iter().map(|r| r.id);
     let file_ids = rows.iter().map(|r| &r.file_id);
-
-    // Fetches asset processing states
-    let processing = {
-        let mut qb = QueryBuilder::new("SELECT * FROM asset_processing WHERE asset_id IN ");
-        qb.push_bind_tuple(asset_ids);
-        qb.build_query_as::<AssetProcessingRow>()
-            .fetch_all(&mut *conn)
-            .await?
-    }
-    .try_index(|p| p.asset_id);
 
     // Fetches asset files
     let files = {
@@ -168,8 +138,7 @@ async fn fetch_domain_by_asset_rows(
         .filter_map(|asset| {
             let file = files.get(&asset.file_id).cloned()?;
             let sidecars = sidecars.get(&asset.file_id).cloned().unwrap_or_default();
-            let processing = processing.get(&asset.id).cloned();
-            Some(asset.into_domain(file, sidecars, processing))
+            Some(asset.into_domain(file, sidecars))
         })
         .collect())
 }

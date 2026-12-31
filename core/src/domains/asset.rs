@@ -32,9 +32,6 @@ pub struct Asset {
     pub deleted_at: Option<DateTime<Utc>>,
 
     pub parent_id: Option<FlakeId>,
-
-    pub processed_at: Option<DateTime<Utc>>,
-    pub processing: Option<AssetProcessing>,
 }
 
 impl Asset {
@@ -59,19 +56,8 @@ impl Asset {
             created_at: Utc::now(),
             updated_at: None,
             deleted_at: None,
-            processed_at: None,
-            processing: Some(AssetProcessing {
-                state: AssetProcessingState::Pending,
-                updated_at: None,
-            }),
             parent_id,
         }
-    }
-
-    /// Returns `true` if this asset is in a processing state
-    #[inline]
-    pub fn is_processing(&self) -> bool {
-        self.processing.is_some()
     }
 
     /// Returns `true` if this asset is marked as deleted
@@ -91,15 +77,6 @@ impl Asset {
     pub fn sidecar_kinds(&self) -> HashSet<SidecarKind> {
         self.sidecars.iter().map(|s| s.kind).collect()
     }
-}
-
-/// Asset processing status
-///
-/// The presence of an entry for an asset indicates that it is being processed
-#[derive(Debug, Clone, Copy)]
-pub struct AssetProcessing {
-    pub state: AssetProcessingState,
-    pub updated_at: Option<DateTime<Utc>>,
 }
 
 /// Asset processing state
