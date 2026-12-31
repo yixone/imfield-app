@@ -1,5 +1,6 @@
 mod repos;
 mod rows;
+mod utils;
 
 mod driver;
 mod error;

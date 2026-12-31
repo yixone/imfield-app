@@ -5,7 +5,6 @@ edition = "2024"
 
 [dependencies]
 imfield-base62.workspace = true
-imfield-db-utils.workspace = true
 imfield-fs-utils.workspace = true
 imfield-snowflake = { workspace = true }
 

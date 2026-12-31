@@ -1,4 +1,3 @@
-use imfield_db_utils::{IndexableVec, QueryBuilderExt};
 use imfield_snowflake::FlakeId;
 use sqlx::{QueryBuilder, SqliteConnection};
 
@@ -6,6 +5,7 @@ use crate::{
     db::{
         DatabaseError,
         rows::{AssetRow, FileRow, SidecarRow},
+        utils::{IndexableVec, QueryBuilderExt},
     },
     domains::Asset,
 };
