@@ -97,8 +97,6 @@ CREATE TABLE asset_processing (
     created_at      TIMESTAMPTZ NOT NULL,
     updated_at      TIMESTAMPTZ,
 
-    retries         INT         NOT NULL,
-
     PRIMARY KEY (asset_id),
 
     FOREIGN KEY (asset_id) REFERENCES assets(id) ON DELETE CASCADE

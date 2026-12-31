@@ -78,17 +78,16 @@ impl AssetsRepository {
             sqlx::query(
                 "
                 INSERT INTO asset_processing (
-                    asset_id, state_kind, created_at, retries
+                    asset_id, state_kind, created_at
                 )
                 VALUES (
-                    ?, ?, ?, ?
+                    ?, ?, ?
                 )
                 ",
             )
             .bind(asset.id)
             .bind(processing.state.as_str().0)
             .bind(Utc::now())
-            .bind(processing.retries)
             .execute(&mut *tx)
             .await?;
         }

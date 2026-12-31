@@ -63,7 +63,6 @@ impl Asset {
             processing: Some(AssetProcessing {
                 state: AssetProcessingState::Pending,
                 updated_at: None,
-                retries: 0,
             }),
             parent_id,
         }
@@ -101,7 +100,6 @@ impl Asset {
 pub struct AssetProcessing {
     pub state: AssetProcessingState,
     pub updated_at: Option<DateTime<Utc>>,
-    pub retries: u32,
 }
 
 /// Asset processing state

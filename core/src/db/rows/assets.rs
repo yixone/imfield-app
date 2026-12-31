@@ -79,7 +79,6 @@ impl AssetRow {
                 state: AssetProcessingState::from_string(&p.state_kind, p.failure.as_deref())
                     .unwrap_or(AssetProcessingState::Pending), // TEMP DEFAULT!
                 updated_at: p.updated_at,
-                retries: p.retries as u32,
             }),
         }
     }
@@ -92,5 +91,4 @@ pub struct AssetProcessingRow {
     pub failure: Option<String>,
     pub created_at: DateTime<Utc>,
     pub updated_at: Option<DateTime<Utc>>,
-    pub retries: i32,
 }
