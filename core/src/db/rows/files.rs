@@ -13,6 +13,7 @@ use crate::{
 pub struct FileRow {
     pub id: FlakeIdStr,
     pub status: FileStatus,
+    pub use_sidecars: bool,
     pub original_filename: Option<String>,
     pub sha256_checksum: Vec<u8>,
     pub path: FileStoragePath,

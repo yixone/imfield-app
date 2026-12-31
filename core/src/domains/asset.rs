@@ -6,6 +6,7 @@ use imfield_snowflake::FlakeId;
 use crate::{
     common::types::Color,
     domains::{File, Sidecar, sidecar::SidecarKind},
+    files::mime::MimeKind,
 };
 
 /// A published asset managed by `imfield`
@@ -35,7 +36,7 @@ pub struct Asset {
 }
 
 impl Asset {
-    /// Creates a new [`Asset`] with [`AssetProcessingState::Pending`]
+    /// Creates a new [`Asset`]
     pub fn new_pending(
         id: FlakeId,
         file: File,
@@ -60,10 +61,53 @@ impl Asset {
         }
     }
 
+    pub fn has_meta(&self) -> bool {
+        if !self.file.has_meta() {
+            return false;
+        }
+
+        if (self.mimekind().is_image() || self.mimekind().is_video())
+            && !(self.color.is_some() && self.thumbhash.is_some())
+        {
+            return false;
+        }
+
+        true
+    }
+
+    pub fn has_sidecars(&self) -> bool {
+        if !self.file.use_sidecars {
+            return false;
+        }
+
+        let mime = self.mimekind();
+
+        if mime.is_unknown() {
+            return false;
+        }
+
+        let kinds = self.sidecar_kinds();
+
+        if mime.is_image() {
+            return kinds.contains(&SidecarKind::Thumbnail);
+        }
+        if mime.is_video() {
+            return kinds.contains(&SidecarKind::Thumbnail)
+                && kinds.contains(&SidecarKind::LoopPreview);
+        }
+
+        false
+    }
+
     /// Returns `true` if this asset is marked as deleted
     #[inline]
     pub fn is_deleted(&self) -> bool {
         self.deleted_at.is_some()
+    }
+
+    #[inline]
+    pub fn mimekind(&self) -> MimeKind {
+        self.file.mimekind()
     }
 
     /// Returns `true` if this asset's file is unavailable for display
@@ -76,71 +120,5 @@ impl Asset {
     #[inline]
     pub fn sidecar_kinds(&self) -> HashSet<SidecarKind> {
         self.sidecars.iter().map(|s| s.kind).collect()
-    }
-}
-
-/// Asset processing state
-#[derive(Debug, Clone, Copy)]
-pub enum AssetProcessingState {
-    Pending,
-    Processing,
-    Failed(AssetProcessingFailure),
-}
-
-impl AssetProcessingState {
-    pub fn as_str(&self) -> (&'static str, Option<&'static str>) {
-        match self {
-            AssetProcessingState::Pending => ("pending", None),
-            AssetProcessingState::Processing => ("processing", None),
-            AssetProcessingState::Failed(f) => ("failed", Some(f.as_str())),
-        }
-    }
-
-    pub fn from_string(s: &str, f: Option<&str>) -> Option<Self> {
-        match (s, f) {
-            ("pending", None) => Some(Self::Pending),
-            ("processing", None) => Some(Self::Processing),
-            ("failed", Some(e)) => Some(Self::Failed(AssetProcessingFailure::from_string(e))),
-            _ => None,
-        }
-    }
-}
-
-/// Asset processing error
-#[derive(Debug, Clone, Copy)]
-pub enum AssetProcessingFailure {
-    /// The image has a resolution that makes it impossible to process
-    InvalidDimension,
-
-    /// The asset file size is so large that it cannot be processed
-    ///
-    /// This is primarily applicable to images,
-    /// where loading an excessively large file could clog up the RAM
-    TooLargeToProcess,
-
-    /// File corrupted / Unavailable for processing
-    BrokenFile,
-
-    /// Processing error unknown
-    Unknown,
-}
-
-impl AssetProcessingFailure {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            AssetProcessingFailure::Unknown => "unknown",
-            AssetProcessingFailure::InvalidDimension => "invalid_dimension",
-            AssetProcessingFailure::BrokenFile => "broken_file",
-            AssetProcessingFailure::TooLargeToProcess => "too_large_to_process",
-        }
-    }
-
-    pub fn from_string(s: &str) -> Self {
-        match s {
-            "invalid_dimension" => Self::InvalidDimension,
-            "too_large_to_process" => Self::TooLargeToProcess,
-            "broken_file" => Self::BrokenFile,
-            _ => Self::Unknown,
-        }
     }
 }

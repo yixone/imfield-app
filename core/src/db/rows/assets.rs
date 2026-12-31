@@ -7,7 +7,7 @@ use sqlx::prelude::FromRow;
 use crate::{
     common::types::Color,
     db::rows::{FileRow, SidecarRow},
-    domains::{Asset, AssetProcessingState, File, Sidecar},
+    domains::{Asset, File, Sidecar},
 };
 
 #[derive(FromRow, Clone)]
@@ -35,6 +35,7 @@ impl AssetRow {
             file: File {
                 id: f.id,
                 status: f.status,
+                use_sidecars: f.use_sidecars,
                 original_filename: f.original_filename,
                 sha256_checksum: f.sha256_checksum,
                 path: f.path,

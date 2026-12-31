@@ -3,6 +3,7 @@ CREATE TABLE files (
     id                  VARCHAR(32)     NOT NULL,
 
     status              VARCHAR(32)     NOT NULL,
+    use_sidecars        BOOLEAN         NOT NULL,
 
     original_filename   VARCHAR(512),
     sha256_checksum     BLOB            NOT NULL,
@@ -86,17 +87,13 @@ CREATE TABLE assets (
 CREATE INDEX idx_assets_file_id ON assets(file_id);
 CREATE INDEX idx_assets_parent  ON assets(parent_asset_id);
 
--- TODO: REPLACE WITH `tasks` table
--- CREATE TABLE asset_processing (
---     asset_id        BIGINT      NOT NULL,
-    
---     state_kind      VARCHAR(64) NOT NULL,
---     failure         VARCHAR(128), 
+CREATE TABLE assets_jobs (
+    asset_id                BIGINT      NOT NULL,
 
---     created_at      TIMESTAMPTZ NOT NULL,
---     updated_at      TIMESTAMPTZ,
+    meta_extracted_at       TIMESTAMPTZ,
+    sidecars_generated_at   TIMESTAMPTZ,
 
---     PRIMARY KEY (asset_id),
+    PRIMARY KEY (asset_id),
 
---     FOREIGN KEY (asset_id) REFERENCES assets(id) ON DELETE CASCADE
--- );
+    FOREIGN KEY (asset_id)  REFERENCES assets(id)
+);

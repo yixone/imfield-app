@@ -14,6 +14,7 @@ use crate::files::{
 pub struct File {
     pub id: FlakeIdStr,
     pub status: FileStatus,
+    pub use_sidecars: bool,
     pub original_filename: Option<String>,
     pub sha256_checksum: Vec<u8>,
     pub path: FileStoragePath,
@@ -31,6 +32,7 @@ impl File {
         File {
             id,
             status: FileStatus::Available,
+            use_sidecars: (data.mimetype.is_image() || data.mimetype.is_video()),
             original_filename: data.original_filename,
             sha256_checksum: data.sha256_checksum,
             path,
@@ -38,6 +40,14 @@ impl File {
             duration: None,
             dimension: None,
             mimetype: data.mimetype,
+        }
+    }
+
+    pub fn has_meta(&self) -> bool {
+        match self.mimekind() {
+            MimeKind::Image => self.dimension.is_some(),
+            MimeKind::Video => self.dimension.is_some() && self.duration.is_some(),
+            MimeKind::Unknown => true,
         }
     }
 

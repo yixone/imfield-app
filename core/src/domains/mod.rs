@@ -5,6 +5,6 @@ pub mod asset;
 pub mod file;
 pub mod sidecar;
 
-pub use asset::{Asset, AssetProcessingFailure, AssetProcessingState};
+pub use asset::Asset;
 pub use file::{File, FileStatus};
 pub use sidecar::Sidecar;
