@@ -63,8 +63,6 @@ CREATE TABLE assets (
     updated_at      TIMESTAMPTZ,
     deleted_at      TIMESTAMPTZ,
 
-    processed_at    TIMESTAMPTZ,
-
     parent_asset_id BIGINT,
 
     PRIMARY KEY (id),
@@ -86,6 +84,7 @@ CREATE TABLE assets (
 );
 
 CREATE INDEX idx_assets_file_id ON assets(file_id);
+CREATE INDEX idx_assets_parent  ON assets(parent_asset_id);
 
 -- TODO: REPLACE WITH `tasks` table
 -- CREATE TABLE asset_processing (
