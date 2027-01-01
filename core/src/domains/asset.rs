@@ -33,8 +33,6 @@ pub struct Asset {
     pub deleted_at: Option<DateTime<Utc>>,
 
     pub parent_id: Option<FlakeId>,
-
-    pub uploading_state: Option<AssetUploadingState>,
 }
 
 impl Asset {
@@ -53,7 +51,6 @@ impl Asset {
             updated_at: None,
             deleted_at: None,
             parent_id: data.parent_id,
-            uploading_state: Some(AssetUploadingState::Pending),
         }
     }
 

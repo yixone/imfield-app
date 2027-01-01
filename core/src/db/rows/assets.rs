@@ -27,12 +27,7 @@ pub struct AssetRow {
 }
 
 impl AssetRow {
-    pub fn into_domain(
-        self,
-        f: FileRow,
-        s: Vec<SidecarRow>,
-        u: Option<AssetUploadingRow>,
-    ) -> Asset {
+    pub fn into_domain(self, f: FileRow, s: Vec<SidecarRow>) -> Asset {
         Asset {
             id: self.id,
             color: self.color,
@@ -75,7 +70,6 @@ impl AssetRow {
             updated_at: self.updated_at,
             deleted_at: self.deleted_at,
             parent_id: self.parent_asset_id,
-            uploading_state: u.and_then(|u| AssetUploadingState::from_string(&u.state, u.error)),
         }
     }
 }

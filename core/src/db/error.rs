@@ -1,5 +1,7 @@
 #[derive(Debug)]
 pub enum DatabaseError {
+    RowDecodingFailed,
+
     /// `Sqlx` crate error
     Sqlx(sqlx::Error),
 
