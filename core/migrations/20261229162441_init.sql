@@ -43,7 +43,6 @@ CREATE TABLE sidecars (
     mimetype            VARCHAR(128)    NOT NULL,
 
     PRIMARY KEY (file_id, kind),
-
     FOREIGN KEY (file_id) REFERENCES files(id) ON DELETE CASCADE
 );
 
@@ -67,13 +66,10 @@ CREATE TABLE assets (
     parent_asset_id BIGINT,
 
     PRIMARY KEY (id),
-
     FOREIGN KEY (file_id)           REFERENCES files(id),
-    
     FOREIGN KEY (parent_asset_id)   REFERENCES assets(id)  ON DELETE SET NULL,
 
     CONSTRAINT  valid_parent    CHECK (id <> parent_asset_id),
-
     CONSTRAINT  valid_dimension CHECK (
         (
             (width IS NULL) AND (height IS NULL)
@@ -87,13 +83,26 @@ CREATE TABLE assets (
 CREATE INDEX idx_assets_file_id ON assets(file_id);
 CREATE INDEX idx_assets_parent  ON assets(parent_asset_id);
 
-CREATE TABLE assets_jobs (
+-- Information about background tasks being performed for an asset
+CREATE TABLE asset_jobs (
     asset_id                BIGINT      NOT NULL,
 
     meta_extracted_at       TIMESTAMPTZ,
     sidecars_generated_at   TIMESTAMPTZ,
 
     PRIMARY KEY (asset_id),
+    FOREIGN KEY (asset_id)  REFERENCES assets(id) ON DELETE CASCADE
+);
 
+-- Asset uploading state. Removed after a successful upload.
+CREATE TABLE asset_uploading (
+    asset_id                BIGINT      NOT NULL,
+
+    created_at              TIMESTAMPTZ NOT NULL,
+
+    state                   VARCHAR(32) NOT NULL,
+    error                   VARCHAR(64),
+
+    PRIMARY KEY (asset_id),
     FOREIGN KEY (asset_id)  REFERENCES assets(id) ON DELETE CASCADE
 );

@@ -33,6 +33,8 @@ pub struct Asset {
     pub deleted_at: Option<DateTime<Utc>>,
 
     pub parent_id: Option<FlakeId>,
+
+    pub uploading_state: Option<AssetUploadingState>,
 }
 
 impl Asset {
@@ -51,6 +53,7 @@ impl Asset {
             updated_at: None,
             deleted_at: None,
             parent_id: data.parent_id,
+            uploading_state: Some(AssetUploadingState::Pending),
         }
     }
 
@@ -140,4 +143,39 @@ pub struct NewAssetData {
     pub caption: Option<String>,
     pub source_url: Option<String>,
     pub parent_id: Option<FlakeId>,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub enum AssetUploadingState {
+    Pending,
+    Processing,
+    Failed(AssetUploadingError),
+    Cancelled,
+}
+
+impl AssetUploadingState {
+    pub fn from_string(state: &str, e: Option<AssetUploadingError>) -> Option<AssetUploadingState> {
+        match (state, e) {
+            ("pending", None) => Some(AssetUploadingState::Pending),
+            ("processing", None) => Some(AssetUploadingState::Processing),
+            ("failed", Some(e)) => Some(AssetUploadingState::Failed(e)),
+            ("cancelled", _) => Some(AssetUploadingState::Cancelled),
+            _ => None,
+        }
+    }
+
+    pub fn as_str(&self) -> (&'static str, Option<AssetUploadingError>) {
+        match self {
+            AssetUploadingState::Pending => ("pending", None),
+            AssetUploadingState::Processing => ("processing", None),
+            AssetUploadingState::Failed(e) => ("failed", Some(*e)),
+            AssetUploadingState::Cancelled => ("cancelled", None),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, sqlx::Type)]
+pub enum AssetUploadingError {
+    ImageDimensionTooLarge,
+    Unknown,
 }

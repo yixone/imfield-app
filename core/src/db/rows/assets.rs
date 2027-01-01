@@ -7,7 +7,7 @@ use sqlx::prelude::FromRow;
 use crate::{
     common::types::Color,
     db::rows::{FileRow, SidecarRow},
-    domains::{Asset, AssetJobsState, File, Sidecar},
+    domains::{Asset, AssetJobsState, AssetUploadingError, AssetUploadingState, File, Sidecar},
 };
 
 #[derive(FromRow, Clone)]
@@ -27,7 +27,12 @@ pub struct AssetRow {
 }
 
 impl AssetRow {
-    pub fn into_domain(self, f: FileRow, s: Vec<SidecarRow>) -> Asset {
+    pub fn into_domain(
+        self,
+        f: FileRow,
+        s: Vec<SidecarRow>,
+        u: Option<AssetUploadingRow>,
+    ) -> Asset {
         Asset {
             id: self.id,
             color: self.color,
@@ -70,13 +75,14 @@ impl AssetRow {
             updated_at: self.updated_at,
             deleted_at: self.deleted_at,
             parent_id: self.parent_asset_id,
+            uploading_state: u.and_then(|u| AssetUploadingState::from_string(&u.state, u.error)),
         }
     }
 }
 
 #[derive(FromRow, Clone)]
 pub struct AssetJobsRow {
-    pub id: FlakeId,
+    pub asset_id: FlakeId,
     pub meta_extracted_at: Option<DateTime<Utc>>,
     pub sidecars_generated_at: Option<DateTime<Utc>>,
 }
@@ -84,9 +90,17 @@ pub struct AssetJobsRow {
 impl AssetJobsRow {
     pub fn into_domain(self) -> AssetJobsState {
         AssetJobsState {
-            id: self.id,
+            id: self.asset_id,
             meta_extracted_at: self.meta_extracted_at,
             sidecars_generated_at: self.sidecars_generated_at,
         }
     }
+}
+
+#[derive(FromRow, Clone)]
+pub struct AssetUploadingRow {
+    pub asset_id: FlakeId,
+    pub created_at: DateTime<Utc>,
+    pub state: String,
+    pub error: Option<AssetUploadingError>,
 }

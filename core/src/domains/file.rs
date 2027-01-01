@@ -29,7 +29,6 @@ impl File {
     /// Creates a new [`File`]
     pub fn new(id: FlakeIdStr, data: NewFileData) -> Self {
         let path = FileStoragePath::new_original(&id);
-
         File {
             id,
             status: FileStatus::Available,

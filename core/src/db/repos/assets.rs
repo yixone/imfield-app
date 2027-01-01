@@ -1,10 +1,11 @@
+use chrono::Utc;
 use imfield_snowflake::FlakeId;
 use sqlx::{QueryBuilder, SqliteConnection};
 
 use crate::{
     db::{
         DatabaseError,
-        rows::{AssetJobsRow, AssetRow, FileRow, SidecarRow},
+        rows::{AssetJobsRow, AssetRow, AssetUploadingRow, FileRow, SidecarRow},
         utils::{IndexableVec, QueryBuilderExt},
     },
     domains::{Asset, AssetJobsState},
@@ -29,7 +30,7 @@ impl AssetsRepository {
                 mimetype, mimekind
             )
             VALUES (
-                ?, ?, ?,
+                ?, ?, ?, ?,
                 ?, ?,
                 ?,
                 ?, ?
@@ -76,13 +77,31 @@ impl AssetsRepository {
 
         sqlx::query(
             "
-            INSERT INTO assets_jobs (asset_id)
+            INSERT INTO asset_jobs (asset_id)
             VALUES (?)
             ",
         )
         .bind(asset.id)
         .execute(&mut *tx)
         .await?;
+
+        if let Some(u) = asset.uploading_state {
+            sqlx::query(
+                "
+                INSERT INTO asset_uploading (
+                    asset_id, created_at, state
+                )
+                VALUES (
+                    ?, ?, ?
+                )
+                ",
+            )
+            .bind(asset.id)
+            .bind(Utc::now())
+            .bind(u.as_str().0)
+            .execute(&mut *tx)
+            .await?;
+        }
 
         tx.commit().await?;
 
@@ -155,7 +174,18 @@ async fn fetch_domain_by_asset_rows(
         return Ok(vec![]);
     }
 
+    let asset_ids = rows.iter().map(|r| r.id);
     let file_ids = rows.iter().map(|r| &r.file_id);
+
+    // Fetches asset uploads
+    let uploads = {
+        let mut qb = QueryBuilder::new("SELECT * FROM asset_uploading WHERE asset_id IN ");
+        qb.push_bind_tuple(asset_ids);
+        qb.build_query_as::<AssetUploadingRow>()
+            .fetch_all(&mut *conn)
+            .await?
+    }
+    .try_index(|u| u.asset_id);
 
     // Fetches asset files
     let files = {
@@ -181,7 +211,8 @@ async fn fetch_domain_by_asset_rows(
         .filter_map(|asset| {
             let file = files.get(&asset.file_id).cloned()?;
             let sidecars = sidecars.get(&asset.file_id).cloned().unwrap_or_default();
-            Some(asset.into_domain(file, sidecars))
+            let upload = uploads.get(&asset.id).cloned();
+            Some(asset.into_domain(file, sidecars, upload))
         })
         .collect())
 }
