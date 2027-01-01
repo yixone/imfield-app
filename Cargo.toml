@@ -29,6 +29,7 @@ imfield-snowflake = { path = "crates/snowflake" }
 chrono = "0.4.42"
 futures = "0.3.32"
 libc = "0.2.189"
+paste = "1.0.15"
 rand = "0.10.1"
 serde = "1.0.219"
 sqlx = "0.8.5"
