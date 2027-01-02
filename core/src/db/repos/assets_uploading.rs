@@ -11,6 +11,10 @@ pub struct AssetsUploadingRepository {
 }
 
 impl AssetsUploadingRepository {
+    pub fn new(db: sqlx::SqlitePool) -> Self {
+        Self { db }
+    }
+
     pub async fn insert(
         &self,
         asset_id: FlakeId,

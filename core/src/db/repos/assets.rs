@@ -16,6 +16,10 @@ pub struct AssetsRepository {
 }
 
 impl AssetsRepository {
+    pub fn new(db: sqlx::SqlitePool) -> Self {
+        Self { db }
+    }
+
     pub async fn insert(&self, asset: &Asset) -> Result<(), DatabaseError> {
         let mut tx = self.db.begin().await?;
 
